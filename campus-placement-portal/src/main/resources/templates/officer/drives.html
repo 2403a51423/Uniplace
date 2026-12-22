@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Placement Drives')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('drives')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Create & Manage Placement Drives')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3" th:text="${editing != null} ? 'Edit Placement Drive' : 'Schedule New Placement Drive'">Schedule New Placement Drive</h5>
+                <form th:action="@{/officer/drives}" th:object="${driveForm}" method="post" class="row g-3">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Company *</label>
+                        <select th:field="*{companyId}" class="form-select form-select-sm" required>
+                            <option value="">Select Company</option>
+                            <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Drive Title *</label>
+                        <input type="text" th:field="*{title}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Job Role *</label>
+                        <input type="text" th:field="*{jobRole}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Package (LPA) *</label>
+                        <input type="number" step="0.25" th:field="*{salaryPackage}" class="form-control form-control-sm" required>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Job Type</label>
+                        <select th:field="*{jobType}" class="form-select form-select-sm">
+                            <option value="Full-Time">Full-Time</option>
+                            <option value="Internship">Internship</option>
+                            <option value="PPO">PPO</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Location</label>
+                        <input type="text" th:field="*{location}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Drive Date *</label>
+                        <input type="date" th:field="*{driveDate}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Deadline *</label>
+                        <input type="date" th:field="*{applicationDeadline}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Status</label>
+                        <select th:field="*{status}" class="form-select form-select-sm">
+                            <option th:each="s : ${driveStatuses}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Job Description *</label>
+                        <textarea th:field="*{jobDescription}" rows="2" class="form-control form-control-sm" required></textarea>
+                    </div>
+
+                    <div class="col-12"><h6 class="fw-bold text-primary small mb-0">Eligibility Criteria</h6></div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Min 10th %</label>
+                        <input type="number" step="0.5" th:field="*{minTenthPercentage}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Min 12th %</label>
+                        <input type="number" step="0.5" th:field="*{minTwelfthPercentage}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Min CGPA</label>
+                        <input type="number" step="0.1" th:field="*{minCgpa}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Max Backlogs</label>
+                        <input type="number" min="0" th:field="*{maxBacklogs}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Allowed Depts</label>
+                        <input type="text" th:field="*{allowedDepartments}" class="form-control form-control-sm" placeholder="ALL or CSE,IT">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Academic Year</label>
+                        <input type="text" th:field="*{academicYear}" class="form-control form-control-sm" placeholder="2026-2027">
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary-brand btn-sm px-4"><i class="bi bi-save me-1"></i>Save Drive</button>
+                        <a th:if="${editing != null}" th:href="@{/officer/drives}" class="btn btn-light border btn-sm">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">All Placement Drives</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead>
+                            <tr><th>Company / Role</th><th>Package</th><th>Criteria</th><th>Deadline</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="d : ${drives}">
+                                <td>
+                                    <div class="fw-bold" th:text="${d.company.name}">Company</div>
+                                    <div class="small text-muted" th:text="${d.jobRole}">Role</div>
+                                </td>
+                                <td class="fw-bold text-success" th:text="${d.salaryPackage} + ' LPA'">0 LPA</td>
+                                <td class="small" th:if="${d.eligibilityCriteria != null}">
+                                    CGPA &ge; <span th:text="${d.eligibilityCriteria.minCgpa}"></span> &bull;
+                                    <span th:text="${d.eligibilityCriteria.allowedDepartments}"></span>
+                                </td>
+                                <td class="small" th:text="${d.applicationDeadline}">Date</td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(d.status.name())}" th:text="${d.status}">OPEN</span></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a th:href="@{'/officer/drives/' + ${d.id} + '/eligibility'}" class="btn btn-outline-success btn-sm py-0 px-2">Eligible List</a>
+                                        <a th:href="@{'/officer/drives/' + ${d.id} + '/edit'}" class="btn btn-outline-primary btn-sm py-0 px-2">Edit</a>
+                                        <form th:action="@{'/officer/drives/' + ${d.id} + '/delete'}" method="post" data-confirm="Delete this drive?" class="m-0">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

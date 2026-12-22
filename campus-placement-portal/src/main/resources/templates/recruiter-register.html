@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recruiter Registration')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="portal-card p-4 p-md-5">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div class="kpi-icon icon-green"><i class="bi bi-building-fill-check"></i></div>
+                    <div>
+                        <h1 class="h3 fw-bold mb-0">Recruiter Registration</h1>
+                        <p class="small text-muted mb-0">Partner with our university. New recruiter accounts are verified by the Administrator.</p>
+                    </div>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <form th:action="@{/recruiter/register}" th:object="${recruiterForm}" method="post" class="row g-3">
+                    <div class="col-12"><h6 class="fw-bold text-success mb-0">1. Recruiter Contact &amp; Login</h6></div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Full Name *</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Designation *</label>
+                        <input type="text" th:field="*{designation}" class="form-control" placeholder="e.g., Talent Acquisition Lead" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Username *</label>
+                        <input type="text" th:field="*{username}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Work Email *</label>
+                        <input type="email" th:field="*{email}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Phone *</label>
+                        <input type="text" th:field="*{phone}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Password *</label>
+                        <input type="password" th:field="*{password}" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Confirm Password *</label>
+                        <input type="password" th:field="*{confirmPassword}" class="form-control" required>
+                    </div>
+
+                    <div class="col-12 mt-4"><h6 class="fw-bold text-success mb-0">2. Company Information</h6></div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Company Name *</label>
+                        <input type="text" th:field="*{companyName}" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Industry</label>
+                        <input type="text" th:field="*{industry}" class="form-control" placeholder="e.g., Software & Cloud">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Website</label>
+                        <input type="url" th:field="*{website}" class="form-control" placeholder="https://www.company.com">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Headquarters / Location</label>
+                        <input type="text" th:field="*{companyLocation}" class="form-control" placeholder="Bengaluru, India">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Company Description</label>
+                        <textarea th:field="*{companyDescription}" rows="3" class="form-control" placeholder="Brief overview of your organization..."></textarea>
+                    </div>
+
+                    <div class="col-12 pt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <a th:href="@{/recruiter/login}" class="small fw-semibold text-success">Already registered? Login here</a>
+                        <button type="submit" class="btn btn-emerald px-5">
+                            <i class="bi bi-check-circle me-2"></i>Submit Registration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

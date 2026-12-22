@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('notifications')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Notifications & Updates')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <p class="text-muted small mb-0">Stay updated on new drives, deadlines, shortlists, interviews and selection results.</p>
+                <form th:action="@{/notifications/read-all}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-check2-all me-1"></i>Mark All Read
+                    </button>
+                </form>
+            </div>
+
+            <div class="portal-card overflow-hidden">
+                <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(notifications)}">
+                    <div class="list-group-item p-3 p-md-4 notification-item"
+                         th:classappend="${!n.read} ? 'unread'"
+                         th:each="n : ${notifications}">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="d-flex gap-3">
+                                <div class="kpi-icon flex-shrink-0" style="width: 44px; height: 44px; font-size: 1.1rem;"
+                                     th:classappend="${n.notificationType.name() == 'RESULT'} ? 'icon-green' : (${n.notificationType.name() == 'INTERVIEW'} ? 'icon-purple' : (${n.notificationType.name() == 'SHORTLIST'} ? 'icon-amber' : 'icon-blue'))">
+                                    <i class="bi" th:classappend="${n.notificationType.name() == 'RESULT'} ? 'bi-trophy-fill' : (${n.notificationType.name() == 'INTERVIEW'} ? 'bi-calendar-event-fill' : (${n.notificationType.name() == 'SHORTLIST'} ? 'bi-star-fill' : 'bi-bell-fill'))"></i>
+                                </div>
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                        <span class="fw-bold text-dark" th:text="${n.title}">Title</span>
+                                        <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;" th:text="${n.notificationType}">TYPE</span>
+                                        <span th:if="${!n.read}" class="badge bg-primary rounded-pill" style="font-size: 0.65rem;">New</span>
+                                    </div>
+                                    <p class="small text-secondary mb-1" th:text="${n.message}">Message</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>
+                                        <span th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, hh:mm a')}">Time</span>
+                                    </small>
+                                </div>
+                            </div>
+                            <form th:if="${!n.read and n.user != null}" th:action="@{'/notifications/' + ${n.id} + '/read'}" method="post" class="flex-shrink-0">
+                                <button type="submit" class="btn btn-sm btn-light border">Mark Read</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(notifications)}" class="empty-state">
+                    <i class="bi bi-bell-slash"></i>
+                    <h5>No notifications yet</h5>
+                    <p class="mb-0">You're all caught up! Placement alerts and announcements will appear here.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

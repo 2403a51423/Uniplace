@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Student Dashboard')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Welcome Banner -->
+            <div class="portal-card p-4 mb-4" style="background: linear-gradient(120deg, #0f2942, #1d4ed8); color: #fff;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge bg-white bg-opacity-25 text-white mb-2" th:text="${student.rollNumber} + ' • ' + ${student.department.code}">CSE001</span>
+                        <h2 class="h4 fw-bold mb-1">Welcome, <span th:text="${student.user.fullName}">Student</span>!</h2>
+                        <div class="small text-light opacity-75">
+                            CGPA: <strong class="text-white" th:text="${student.cgpa ?: 'N/A'}">0</strong> &nbsp;|&nbsp;
+                            Backlogs: <strong class="text-white" th:text="${student.activeBacklogs}">0</strong> &nbsp;|&nbsp;
+                            Profile:
+                            <span th:if="${student.verified}" class="badge bg-success ms-1"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                            <span th:if="${!student.verified}" class="badge bg-warning text-dark ms-1">Pending Verification</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/student/drives}" class="btn btn-light btn-sm fw-semibold text-primary">
+                            <i class="bi bi-briefcase-fill me-1"></i>Browse Drives
+                        </a>
+                        <a th:href="@{/student/profile}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-upload me-1"></i>Resume &amp; Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Eligible Drives</div>
+                            <div class="kpi-value" th:text="${eligibleCount}">0</div>
+                            <small class="text-muted">of <span th:text="${openDrivesCount}">0</span> open</small>
+                        </div>
+                        <div class="kpi-icon icon-blue"><i class="bi bi-check2-circle"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Applications</div>
+                            <div class="kpi-value" th:text="${applicationCount}">0</div>
+                        </div>
+                        <div class="kpi-icon icon-purple"><i class="bi bi-send-check-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Shortlisted</div>
+                            <div class="kpi-value" th:text="${shortlistedCount}">0</div>
+                        </div>
+                        <div class="kpi-icon icon-amber"><i class="bi bi-star-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Placement Status</div>
+                            <div class="mt-1">
+                                <span class="status-pill fs-6" th:classappend="'pill-' + ${#strings.toLowerCase(student.placementStatus.name())}"
+                                      th:text="${student.placementStatus}">UNPLACED</span>
+                            </div>
+                        </div>
+                        <div class="kpi-icon icon-green"><i class="bi bi-trophy-fill"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Recent Applications -->
+                <div class="col-lg-7">
+                    <div class="portal-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Recent Applications</h5>
+                            <a th:href="@{/student/applications}" class="small fw-semibold text-primary">View All</a>
+                        </div>
+                        <div class="table-responsive" th:if="${!#lists.isEmpty(applications)}">
+                            <table class="table table-portal mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Role</th>
+                                        <th>Package</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="app : ${applications}">
+                                        <td class="fw-semibold" th:text="${app.drive.company.name}">Company</td>
+                                        <td th:text="${app.drive.jobRole}">Role</td>
+                                        <td th:text="${app.drive.salaryPackage} + ' LPA'">0 LPA</td>
+                                        <td>
+                                            <span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(app.status.name())}"
+                                                  th:text="${#strings.replace(app.status.name(), '_', ' ')}">APPLIED</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:if="${#lists.isEmpty(applications)}" class="empty-state py-4">
+                            <i class="bi bi-inbox"></i>
+                            <p class="mb-2">You haven't applied to any placement drives yet.</p>
+                            <a th:href="@{/student/drives}" class="btn btn-primary-brand btn-sm">Explore Eligible Drives</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Interviews & Notifications -->
+                <div class="col-lg-5">
+                    <div class="portal-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Upcoming Interviews</h5>
+                            <a th:href="@{/student/interviews}" class="small fw-semibold text-primary">View All</a>
+                        </div>
+                        <div th:if="${!#lists.isEmpty(interviews)}" class="d-flex flex-column gap-2">
+                            <div class="p-3 bg-light rounded-3 border" th:each="i : ${interviews}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="fw-bold small" th:text="${i.application.drive.company.name} + ' — ' + ${i.roundName}">Round</div>
+                                    <span class="status-pill pill-online" th:text="${i.mode}">ONLINE</span>
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(i.scheduledAt, 'dd MMM yyyy, hh:mm a')}">Date</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(interviews)}" class="small text-muted text-center py-3">
+                            No interviews scheduled yet.
+                        </div>
+                    </div>
+
+                    <div class="portal-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0">Resume Status</h6>
+                            <a th:href="@{/student/profile}" class="small text-primary">Manage</a>
+                        </div>
+                        <div th:if="${latestResume != null}" class="d-flex align-items-center justify-content-between bg-light rounded-3 p-3">
+                            <div class="d-flex align-items-center gap-2 text-truncate">
+                                <i class="bi bi-file-earmark-pdf-fill text-danger fs-4"></i>
+                                <div class="text-truncate">
+                                    <div class="small fw-bold text-truncate" th:text="${latestResume.fileName}">resume.pdf</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${latestResume.formattedSize}">120 KB</div>
+                                </div>
+                            </div>
+                            <a th:href="@{'/resumes/' + ${latestResume.id} + '/download'}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></a>
+                        </div>
+                        <div th:if="${latestResume == null}" class="alert alert-warning small mb-0">
+                            <i class="bi bi-exclamation-triangle me-1"></i>No PDF resume uploaded yet.
+                            <a th:href="@{/student/profile}" class="fw-bold">Upload now</a>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

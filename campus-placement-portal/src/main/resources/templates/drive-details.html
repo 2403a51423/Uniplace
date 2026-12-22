@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Drive Details')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('drives')}"></nav>
+
+<main class="container py-5">
+    <div class="mb-3">
+        <a th:href="@{/drives}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Back to All Drives</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="portal-card p-4 p-md-5 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="company-avatar" style="width: 60px; height: 60px; font-size: 1.5rem;"
+                             th:text="${#strings.substring(drive.company.name, 0, 1).toUpperCase()}">C</div>
+                        <div>
+                            <h1 class="h3 fw-bold mb-1" th:text="${drive.jobRole}">Job Role</h1>
+                            <div class="text-muted">
+                                <a th:href="@{'/companies/' + ${drive.company.id}}" class="fw-semibold text-primary" th:text="${drive.company.name}">Company</a>
+                                &bull; <span th:text="${drive.location}">Location</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="status-pill fs-6 px-3 py-2" th:classappend="'pill-' + ${#strings.toLowerCase(drive.status.name())}" th:text="${drive.status}">OPEN</span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="small text-muted">Package (CTC)</div>
+                            <div class="fw-bold text-success fs-5" th:text="${drive.salaryPackage} + ' LPA'">0 LPA</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="small text-muted">Job Type</div>
+                            <div class="fw-bold text-dark" th:text="${drive.jobType}">Full-Time</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="small text-muted">Drive Date</div>
+                            <div class="fw-bold text-dark" th:text="${drive.driveDate}">Date</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="small text-muted">Apply Before</div>
+                            <div class="fw-bold text-danger" th:text="${drive.applicationDeadline}">Deadline</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-2">Job Description</h5>
+                <p class="text-secondary mb-4" style="white-space: pre-line;" th:text="${drive.jobDescription}">Description</p>
+
+                <div th:if="${drive.eligibilityCriteria != null}">
+                    <h5 class="fw-bold mb-3">Eligibility Criteria</h5>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded-3 p-3 text-center">
+                                <div class="small text-muted">Min 10th %</div>
+                                <div class="fw-bold fs-5" th:text="${drive.eligibilityCriteria.minTenthPercentage} + '%'">60%</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded-3 p-3 text-center">
+                                <div class="small text-muted">Min 12th %</div>
+                                <div class="fw-bold fs-5" th:text="${drive.eligibilityCriteria.minTwelfthPercentage} + '%'">60%</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded-3 p-3 text-center">
+                                <div class="small text-muted">Min CGPA</div>
+                                <div class="fw-bold fs-5 text-primary" th:text="${drive.eligibilityCriteria.minCgpa}">7.0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded-3 p-3 text-center">
+                                <div class="small text-muted">Max Backlogs</div>
+                                <div class="fw-bold fs-5" th:text="${drive.eligibilityCriteria.maxBacklogs}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 small text-muted">
+                        <strong>Allowed Departments:</strong> <span th:text="${drive.eligibilityCriteria.allowedDepartments}">ALL</span> &nbsp;|&nbsp;
+                        <strong>Allowed Years:</strong> <span th:text="${drive.eligibilityCriteria.allowedYears}">ALL</span>
+                    </div>
+                    <div th:if="${drive.eligibilityCriteria.additionalRequirements}" class="mt-2 small text-secondary">
+                        <strong>Additional Requirements:</strong> <span th:text="${drive.eligibilityCriteria.additionalRequirements}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Smart Eligibility Checker & Apply Card -->
+        <div class="col-lg-4">
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-cpu-fill text-primary me-2"></i>Smart Eligibility Checker</h5>
+
+                <!-- Not logged in -->
+                <div th:if="${currentStudent == null}" class="text-center py-3">
+                    <p class="small text-muted">Sign in as a student to automatically verify your marks, CGPA, backlogs, and department against this drive.</p>
+                    <a th:href="@{/student/login}" class="btn btn-primary-brand w-100 mb-2">Student Login to Apply</a>
+                    <a th:href="@{/student/register}" class="btn btn-outline-primary btn-sm w-100">Create Student Account</a>
+                </div>
+
+                <!-- Logged in student -->
+                <div th:if="${currentStudent != null and eligibility != null}">
+                    <div class="alert py-2 px-3 small mb-3"
+                         th:classappend="${eligibility.eligible} ? 'alert-success' : 'alert-danger'">
+                        <i class="bi me-1" th:classappend="${eligibility.eligible} ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+                        <strong th:text="${eligibility.eligible} ? 'Eligible to Apply!' : 'Not Eligible'">Status</strong>
+                        <div class="mt-1" th:text="${eligibility.summary}">Summary</div>
+                    </div>
+
+                    <ul class="list-group list-group-flush small mb-3">
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center" th:each="chk : ${eligibility.checks}">
+                            <div>
+                                <div class="fw-semibold" th:text="${chk.name}">Criterion</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    Req: <span th:text="${chk.required}"></span> | Yours: <span th:text="${chk.actual}"></span>
+                                </div>
+                            </div>
+                            <i class="bi fs-5" th:classappend="${chk.passed} ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+                        </li>
+                    </ul>
+
+                    <!-- Already applied -->
+                    <div th:if="${existingApplication != null}" class="text-center">
+                        <div class="status-pill pill-applied fs-6 px-3 py-2 mb-2 w-100 justify-content-center">
+                            <i class="bi bi-check2-all"></i> Status: <span th:text="${#strings.replace(existingApplication.status.name(), '_', ' ')}">APPLIED</span>
+                        </div>
+                        <a th:href="@{/student/applications}" class="btn btn-outline-primary btn-sm w-100">Track Application</a>
+                    </div>
+
+                    <!-- Apply Form -->
+                    <form th:if="${existingApplication == null and eligibility.eligible and drive.acceptingApplications}"
+                          th:action="@{'/student/drives/' + ${drive.id} + '/apply'}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Cover Note (Optional)</label>
+                            <textarea name="coverNote" rows="3" class="form-control form-control-sm"
+                                      placeholder="Briefly highlight relevant skills or projects..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-emerald w-100 fw-semibold">
+                            <i class="bi bi-send-fill me-2"></i>Submit Application
+                        </button>
+                        <div class="form-text text-center mt-2">Your latest uploaded PDF resume will be attached automatically.</div>
+                    </form>
+
+                    <div th:if="${existingApplication == null and !drive.acceptingApplications}" class="alert alert-secondary small mb-0 text-center">
+                        Applications are closed for this drive.
+                    </div>
+                </div>
+            </div>
+
+            <div class="portal-card p-4">
+                <h6 class="fw-bold mb-2">Drive Statistics</h6>
+                <div class="d-flex justify-content-between small py-1 border-bottom">
+                    <span class="text-muted">Total Applicants</span>
+                    <strong th:text="${applicantCount}">0</strong>
+                </div>
+                <div class="d-flex justify-content-between small py-1 border-bottom">
+                    <span class="text-muted">Academic Year</span>
+                    <strong th:text="${drive.academicYear}">2026-2027</strong>
+                </div>
+                <div class="d-flex justify-content-between small py-1">
+                    <span class="text-muted">Company Website</span>
+                    <a th:if="${drive.company.website}" th:href="${drive.company.website}" target="_blank" class="text-primary">Visit Site</a>
+                    <span th:if="${drive.company.website == null}" class="text-muted">N/A</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

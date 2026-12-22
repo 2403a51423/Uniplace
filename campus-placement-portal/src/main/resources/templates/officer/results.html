@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Selection Results')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('results')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Publish Selection Results')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Declare / Update Placement Result</h5>
+                <form th:action="@{/officer/results}" method="post" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Application *</label>
+                        <select name="applicationId" class="form-select form-select-sm" required>
+                            <option value="">Select Candidate</option>
+                            <option th:each="a : ${applications}" th:value="${a.id}"
+                                    th:text="${a.student.user.fullName + ' — ' + a.drive.company.name + ' (' + a.drive.jobRole + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Result Status *</label>
+                        <select name="resultStatus" class="form-select form-select-sm" required>
+                            <option th:each="s : ${resultStatuses}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Package (LPA)</label>
+                        <input type="number" step="0.25" name="offeredPackage" class="form-control form-control-sm" placeholder="Auto from drive">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Offer Ref No.</label>
+                        <input type="text" name="offerLetterRef" class="form-control form-control-sm" placeholder="e.g., TCS-2026-01">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-emerald btn-sm w-100"><i class="bi bi-award me-1"></i>Publish</button>
+                    </div>
+                    <div class="col-12">
+                        <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Optional remarks or joining notes...">
+                    </div>
+                </form>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">Published Results</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead><tr><th>Student</th><th>Company / Role</th><th>Status</th><th>Package</th><th>Offer Ref</th><th>Date</th></tr></thead>
+                        <tbody>
+                            <tr th:each="r : ${results}">
+                                <td>
+                                    <div class="fw-bold small" th:text="${r.student.user.fullName}">Name</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${r.student.rollNumber + ' • ' + r.student.department.code}">Roll</div>
+                                </td>
+                                <td class="small">
+                                    <div class="fw-semibold" th:text="${r.company.name}">Company</div>
+                                    <div class="text-muted" th:text="${r.drive.jobRole}">Role</div>
+                                </td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(r.resultStatus.name())}" th:text="${r.resultStatus}">SELECTED</span></td>
+                                <td class="fw-bold text-success small" th:text="${r.offeredPackage != null ? r.offeredPackage + ' LPA' : '-'}">-</td>
+                                <td class="small text-muted" th:text="${r.offerLetterRef ?: '-'}">-</td>
+                                <td class="small" th:text="${#temporals.format(r.declaredAt, 'dd MMM yyyy')}">Date</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

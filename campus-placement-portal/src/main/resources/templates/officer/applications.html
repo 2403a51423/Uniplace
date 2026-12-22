@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Monitor Applications')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('applications')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Monitor Student Applications & Shortlisting')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <form method="get" class="portal-card p-3 mb-4 d-flex flex-wrap gap-2 align-items-center">
+                <label class="small fw-semibold">Filter by Drive:</label>
+                <select name="driveId" class="form-select form-select-sm" style="max-width: 320px;" onchange="this.form.submit()">
+                    <option value="">All Drives</option>
+                    <option th:each="d : ${drives}" th:value="${d.id}" th:text="${d.company.name + ' — ' + d.jobRole}"
+                            th:selected="${selectedDriveId != null and selectedDriveId == d.id}"></option>
+                </select>
+                <input type="text" class="form-control form-control-sm ms-auto" style="max-width: 240px;"
+                       placeholder="Search student or company..." data-table-search="officerAppsTable">
+            </form>
+
+            <div class="portal-card p-4">
+                <div class="table-responsive">
+                    <table id="officerAppsTable" class="table table-portal mb-0">
+                        <thead>
+                            <tr><th>Student</th><th>Company / Role</th><th>CGPA</th><th>Resume</th><th>Status</th><th>Update Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="a : ${applications}">
+                                <td>
+                                    <div class="fw-bold small" th:text="${a.student.user.fullName}">Name</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${a.student.rollNumber + ' • ' + a.student.department.code}">Roll</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold small" th:text="${a.drive.company.name}">Company</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${a.drive.jobRole}">Role</div>
+                                </td>
+                                <td class="small fw-bold" th:text="${a.student.cgpa ?: '-'}">-</td>
+                                <td>
+                                    <a th:if="${a.resume != null}" th:href="@{'/resumes/' + ${a.resume.id} + '/download'}" class="btn btn-outline-danger btn-sm py-0 px-2">PDF</a>
+                                    <span th:if="${a.resume == null}" class="small text-muted">-</span>
+                                </td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(a.status.name())}" th:text="${#strings.replace(a.status.name(), '_', ' ')}">APPLIED</span></td>
+                                <td>
+                                    <form th:action="@{'/officer/applications/' + ${a.id} + '/status'}" method="post" class="d-flex gap-1">
+                                        <select name="status" class="form-select form-select-sm" style="width: 145px;">
+                                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${#strings.replace(st.name(), '_', ' ')}" th:selected="${st == a.status}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary-brand btn-sm py-0 px-2">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(applications)}">
+                                <td colspan="6" class="text-center text-muted py-4">No applications found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

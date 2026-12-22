@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Drive Eligibility Breakdown')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('drives')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Smart Eligibility Report')}"></header>
+
+        <main class="dashboard-content">
+            <div class="mb-3">
+                <a th:href="@{/officer/drives}" class="small text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Drives</a>
+            </div>
+
+            <div class="portal-card p-4 mb-4">
+                <h4 class="fw-bold mb-1" th:text="${drive.company.name + ' — ' + drive.jobRole}">Drive</h4>
+                <p class="small text-muted mb-0" th:if="${drive.eligibilityCriteria != null}">
+                    Criteria: 10th &ge; <strong th:text="${drive.eligibilityCriteria.minTenthPercentage}"></strong>% |
+                    12th &ge; <strong th:text="${drive.eligibilityCriteria.minTwelfthPercentage}"></strong>% |
+                    CGPA &ge; <strong th:text="${drive.eligibilityCriteria.minCgpa}"></strong> |
+                    Max Backlogs: <strong th:text="${drive.eligibilityCriteria.maxBacklogs}"></strong> |
+                    Departments: <strong th:text="${drive.eligibilityCriteria.allowedDepartments}"></strong>
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <h5 class="fw-bold text-success mb-3">
+                            <i class="bi bi-check-circle-fill me-2"></i>Eligible Students (<span th:text="${#lists.size(eligibleList)}">0</span>)
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-portal mb-0">
+                                <thead><tr><th>Student</th><th>Dept</th><th>CGPA</th><th>Backlogs</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="row : ${eligibleList}">
+                                        <td>
+                                            <div class="fw-semibold small" th:text="${row.student.user.fullName}">Name</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;" th:text="${row.student.rollNumber}">Roll</div>
+                                        </td>
+                                        <td class="small" th:text="${row.student.department.code}">CSE</td>
+                                        <td class="small fw-bold text-success" th:text="${row.student.cgpa ?: '-'}">-</td>
+                                        <td class="small" th:text="${row.student.activeBacklogs}">0</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(eligibleList)}">
+                                        <td colspan="4" class="text-center text-muted py-3">No students currently eligible.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <h5 class="fw-bold text-danger mb-3">
+                            <i class="bi bi-x-circle-fill me-2"></i>Ineligible Students (<span th:text="${#lists.size(ineligibleList)}">0</span>)
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-portal mb-0">
+                                <thead><tr><th>Student</th><th>Reason</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="row : ${ineligibleList}">
+                                        <td>
+                                            <div class="fw-semibold small" th:text="${row.student.user.fullName}">Name</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;" th:text="${row.student.rollNumber + ' • ' + row.student.department.code}">Roll</div>
+                                        </td>
+                                        <td class="small text-danger" th:text="${row.check.summary}">Reason</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(ineligibleList)}">
+                                        <td colspan="2" class="text-center text-muted py-3">All students are eligible!</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

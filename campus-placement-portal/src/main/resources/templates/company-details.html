@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${company.name})}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('drives')}"></nav>
+
+<main class="container py-5">
+    <div class="portal-card p-4 p-md-5 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="company-avatar" style="width: 72px; height: 72px; font-size: 2rem;"
+                     th:text="${#strings.substring(company.name, 0, 1).toUpperCase()}">C</div>
+                <div>
+                    <h1 class="h2 fw-bold mb-1" th:text="${company.name}">Company Name</h1>
+                    <div class="text-muted">
+                        <span class="badge bg-primary-subtle text-primary me-2" th:text="${company.industry}">Industry</span>
+                        <i class="bi bi-geo-alt me-1"></i><span th:text="${company.location}">Location</span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-3 text-center">
+                <div class="px-3 py-2 bg-light rounded-3">
+                    <div class="fw-bold fs-4 text-primary" th:text="${#lists.size(drives)}">0</div>
+                    <div class="small text-muted">Drives</div>
+                </div>
+                <div class="px-3 py-2 bg-light rounded-3">
+                    <div class="fw-bold fs-4 text-success" th:text="${totalApplicants}">0</div>
+                    <div class="small text-muted">Applications</div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4">
+        <p class="text-secondary mb-3" th:text="${company.description}">Description</p>
+        <div class="d-flex flex-wrap gap-4 small text-muted">
+            <span th:if="${company.website}"><i class="bi bi-globe text-primary me-1"></i><a th:href="${company.website}" target="_blank" th:text="${company.website}"></a></span>
+            <span th:if="${company.hrEmail}"><i class="bi bi-envelope text-primary me-1"></i><span th:text="${company.hrEmail}"></span></span>
+            <span th:if="${company.hrPhone}"><i class="bi bi-telephone text-primary me-1"></i><span th:text="${company.hrPhone}"></span></span>
+        </div>
+    </div>
+
+    <h3 class="fw-bold mb-3">Placement Drives by <span th:text="${company.name}">Company</span></h3>
+    <div class="row g-4" th:if="${!#lists.isEmpty(drives)}">
+        <div class="col-md-6" th:each="drive : ${drives}">
+            <div class="portal-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="fw-bold mb-0" th:text="${drive.jobRole}">Role</h5>
+                    <span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(drive.status.name())}" th:text="${drive.status}">OPEN</span>
+                </div>
+                <div class="small text-primary mb-2" th:text="${drive.title}">Title</div>
+                <p class="small text-muted mb-3" th:text="${#strings.abbreviate(drive.jobDescription, 120)}"></p>
+                <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                    <span class="fw-bold text-success" th:text="${drive.salaryPackage} + ' LPA'">0 LPA</span>
+                    <a th:href="@{'/drives/' + ${drive.id}}" class="btn btn-primary-brand btn-sm">View Drive</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

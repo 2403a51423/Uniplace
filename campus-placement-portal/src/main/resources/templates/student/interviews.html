@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Interviews & Shortlists')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('interviews')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Shortlisted Drives & Interview Schedule')}"></header>
+
+        <main class="dashboard-content">
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Scheduled Interviews &amp; Tests</h5>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(interviews)}">
+                    <table class="table table-portal mb-0">
+                        <thead>
+                            <tr>
+                                <th>Company / Role</th>
+                                <th>Round</th>
+                                <th>Type</th>
+                                <th>Date &amp; Time</th>
+                                <th>Mode</th>
+                                <th>Venue / Meeting Link</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="i : ${interviews}">
+                                <td>
+                                    <div class="fw-bold" th:text="${i.application.drive.company.name}">Company</div>
+                                    <div class="small text-muted" th:text="${i.application.drive.jobRole}">Role</div>
+                                </td>
+                                <td class="fw-semibold" th:text="${i.roundName}">Round</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${i.roundType}">TYPE</span></td>
+                                <td th:text="${#temporals.format(i.scheduledAt, 'dd MMM yyyy, hh:mm a')}">Time</td>
+                                <td><span class="status-pill pill-online" th:text="${i.mode}">ONLINE</span></td>
+                                <td class="small">
+                                    <a th:if="${#strings.startsWith(i.venueOrLink, 'http')}" th:href="${i.venueOrLink}" target="_blank" class="text-primary fw-semibold">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>Join Link
+                                    </a>
+                                    <span th:if="${!#strings.startsWith(i.venueOrLink, 'http')}" th:text="${i.venueOrLink}">Venue</span>
+                                </td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(i.result.name())}" th:text="${i.result}">PENDING</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(interviews)}" class="empty-state py-4">
+                    <i class="bi bi-calendar-x"></i>
+                    <p class="mb-0">No aptitude tests or interviews scheduled yet.</p>
+                </div>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">Shortlisted Applications</h5>
+                <div class="row g-3" th:if="${!#lists.isEmpty(shortlistedApplications)}">
+                    <div class="col-md-6" th:each="a : ${shortlistedApplications}">
+                        <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold" th:text="${a.drive.company.name}">Company</div>
+                                <div class="small text-muted" th:text="${a.drive.jobRole} + ' • ' + ${a.drive.salaryPackage} + ' LPA'">Role</div>
+                            </div>
+                            <span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(a.status.name())}"
+                                  th:text="${#strings.replace(a.status.name(), '_', ' ')}">SHORTLISTED</span>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(shortlistedApplications)}" class="small text-muted text-center py-3">
+                    No shortlisted applications yet. Keep applying to eligible drives!
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

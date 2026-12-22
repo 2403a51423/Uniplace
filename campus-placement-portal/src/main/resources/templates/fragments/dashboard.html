@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Role-Aware Dashboard Sidebar -->
+<aside th:fragment="sidebar(activeMenu)" id="dashboardSidebar" class="dashboard-sidebar">
+    <div class="sidebar-header">
+        <a th:href="@{/}" class="d-flex align-items-center gap-2 text-white">
+            <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+            <div class="d-flex flex-column">
+                <span class="fw-bold fs-5 lh-1">UniPlace</span>
+                <span class="text-secondary" style="font-size: 0.7rem;">Placement Portal</span>
+            </div>
+        </a>
+        <div class="sidebar-role-badge" th:text="${userRole} + ' PORTAL'">ROLE PORTAL</div>
+    </div>
+
+    <!-- STUDENT Navigation -->
+    <nav th:if="${userRole == 'STUDENT'}" class="sidebar-nav">
+        <div class="sidebar-section-label">Student Menu</div>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? 'active'" th:href="@{/student/dashboard}">
+            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'profile'} ? 'active'" th:href="@{/student/profile}">
+            <i class="bi bi-person-vcard-fill"></i> Profile &amp; Resume
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'drives'} ? 'active'" th:href="@{/student/drives}">
+            <i class="bi bi-briefcase-fill"></i> Placement Drives
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'applications'} ? 'active'" th:href="@{/student/applications}">
+            <i class="bi bi-send-check-fill"></i> My Applications
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'interviews'} ? 'active'" th:href="@{/student/interviews}">
+            <i class="bi bi-calendar-event-fill"></i> Interviews &amp; Shortlists
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'history'} ? 'active'" th:href="@{/student/history}">
+            <i class="bi bi-trophy-fill"></i> Results &amp; History
+        </a>
+        <div class="sidebar-section-label mt-3">Updates</div>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'notifications'} ? 'active'" th:href="@{/student/notifications}">
+            <i class="bi bi-bell-fill"></i> Notifications
+            <span th:if="${unreadNotifications > 0}" class="badge bg-danger rounded-pill ms-auto" th:text="${unreadNotifications}">0</span>
+        </a>
+    </nav>
+
+    <!-- RECRUITER Navigation -->
+    <nav th:if="${userRole == 'RECRUITER'}" class="sidebar-nav">
+        <div class="sidebar-section-label">Recruiter Menu</div>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? 'active'" th:href="@{/recruiter/dashboard}">
+            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'company'} ? 'active'" th:href="@{/recruiter/company}">
+            <i class="bi bi-building-fill"></i> Company Profile
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'drives'} ? 'active'" th:href="@{/recruiter/drives}">
+            <i class="bi bi-megaphone-fill"></i> Job Drives
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'applications'} ? 'active'" th:href="@{/recruiter/applications}">
+            <i class="bi bi-people-fill"></i> Applications
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'interviews'} ? 'active'" th:href="@{/recruiter/interviews}">
+            <i class="bi bi-camera-video-fill"></i> Interviews
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'history'} ? 'active'" th:href="@{/recruiter/history}">
+            <i class="bi bi-clock-history"></i> Hiring History
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'notifications'} ? 'active'" th:href="@{/recruiter/notifications}">
+            <i class="bi bi-bell-fill"></i> Notifications
+            <span th:if="${unreadNotifications > 0}" class="badge bg-danger rounded-pill ms-auto" th:text="${unreadNotifications}">0</span>
+        </a>
+    </nav>
+
+    <!-- PLACEMENT OFFICER Navigation -->
+    <nav th:if="${userRole == 'OFFICER'}" class="sidebar-nav">
+        <div class="sidebar-section-label">Placement Office</div>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? 'active'" th:href="@{/officer/dashboard}">
+            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'students'} ? 'active'" th:href="@{/officer/students}">
+            <i class="bi bi-mortarboard-fill"></i> Students &amp; Verify
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'companies'} ? 'active'" th:href="@{/officer/companies}">
+            <i class="bi bi-building-fill"></i> Companies
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'drives'} ? 'active'" th:href="@{/officer/drives}">
+            <i class="bi bi-briefcase-fill"></i> Placement Drives
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'applications'} ? 'active'" th:href="@{/officer/applications}">
+            <i class="bi bi-list-check"></i> Applications
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'interviews'} ? 'active'" th:href="@{/officer/interviews}">
+            <i class="bi bi-calendar-check-fill"></i> Interviews &amp; Tests
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'results'} ? 'active'" th:href="@{/officer/results}">
+            <i class="bi bi-award-fill"></i> Selection Results
+        </a>
+        <div class="sidebar-section-label mt-3">Communication &amp; Data</div>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'notifications'} ? 'active'" th:href="@{/officer/notifications}">
+            <i class="bi bi-broadcast"></i> Announcements
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'reports'} ? 'active'" th:href="@{/officer/reports}">
+            <i class="bi bi-bar-chart-line-fill"></i> Reports &amp; Analytics
+        </a>
+    </nav>
+
+    <!-- ADMIN Navigation -->
+    <nav th:if="${userRole == 'ADMIN'}" class="sidebar-nav">
+        <div class="sidebar-section-label">Administration</div>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}">
+            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'users'} ? 'active'" th:href="@{/admin/users}">
+            <i class="bi bi-people-fill"></i> Manage Users
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'recruiters'} ? 'active'" th:href="@{/admin/recruiters}">
+            <i class="bi bi-person-check-fill"></i> Recruiter Approvals
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'officers'} ? 'active'" th:href="@{/admin/officers}">
+            <i class="bi bi-person-badge-fill"></i> Placement Officers
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'departments'} ? 'active'" th:href="@{/admin/departments}">
+            <i class="bi bi-diagram-3-fill"></i> Departments &amp; Courses
+        </a>
+        <div class="sidebar-section-label mt-3">Oversight</div>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'activities'} ? 'active'" th:href="@{/admin/activities}">
+            <i class="bi bi-activity"></i> Placement Activity
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'notifications'} ? 'active'" th:href="@{/admin/notifications}">
+            <i class="bi bi-bell-fill"></i> Notifications
+        </a>
+        <a class="sidebar-link" th:classappend="${activeMenu == 'reports'} ? 'active'" th:href="@{/admin/reports}">
+            <i class="bi bi-bar-chart-line-fill"></i> Reports &amp; Analytics
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a class="sidebar-link" th:href="@{/}">
+            <i class="bi bi-house-door-fill"></i> Public Website
+        </a>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-start text-danger">
+                <i class="bi bi-box-arrow-left"></i> Sign Out
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- Mobile Sidebar Backdrop -->
+<div th:fragment="backdrop" id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+<!-- Dashboard Top Header Bar -->
+<header th:fragment="topbar(pageHeading)" class="dashboard-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button type="button" id="sidebarToggleBtn" class="btn btn-light btn-sm d-lg-none border">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+            <h1 class="h5 fw-bold mb-0 text-dark" th:text="${pageHeading}">Dashboard</h1>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <a th:href="@{/notifications}" class="btn btn-light btn-sm position-relative rounded-circle p-2 border" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span th:if="${unreadNotifications > 0}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style="font-size: 0.65rem;"
+                  th:text="${unreadNotifications}">0</span>
+        </a>
+        <div class="d-flex align-items-center gap-2 border-start ps-3" th:if="${currentUser != null}">
+            <div class="company-avatar" style="width: 36px; height: 36px; font-size: 0.9rem;"
+                 th:text="${#strings.substring(currentUser.fullName, 0, 1).toUpperCase()}">U</div>
+            <div class="d-none d-sm-block lh-sm">
+                <div class="fw-semibold small" th:text="${currentUser.fullName}">User Name</div>
+                <div class="text-muted" style="font-size: 0.72rem;" th:text="${currentUser.role}">ROLE</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Send Announcements')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('notifications')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Announcements & Notifications')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Broadcast New Announcement</h5>
+                <form th:action="@{${userRole == 'ADMIN' ? '/admin/notifications' : '/officer/notifications'}}"
+                      th:object="${notificationForm}" method="post" class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Title *</label>
+                        <input type="text" th:field="*{title}" class="form-control form-control-sm" placeholder="e.g., Pre-Placement Talk Reminder" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Target Audience</label>
+                        <select th:field="*{targetRole}" class="form-select form-select-sm">
+                            <option value="STUDENT">Students Only</option>
+                            <option value="RECRUITER">Recruiters Only</option>
+                            <option value="OFFICER">Placement Officers</option>
+                            <option value="ALL">All Portal Users</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Type</label>
+                        <select th:field="*{notificationType}" class="form-select form-select-sm">
+                            <option th:each="t : ${notificationTypes}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Related Drive</label>
+                        <select th:field="*{relatedDriveId}" class="form-select form-select-sm">
+                            <option value="">None</option>
+                            <option th:each="d : ${drives}" th:value="${d.id}" th:text="${d.company.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Message *</label>
+                        <textarea th:field="*{message}" rows="3" class="form-control form-control-sm" required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary-brand btn-sm px-4"><i class="bi bi-broadcast me-1"></i>Send Notification</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">Notification Log</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead><tr><th>Title</th><th>Audience</th><th>Type</th><th>Sent</th><th th:if="${userRole == 'ADMIN'}"></th></tr></thead>
+                        <tbody>
+                            <tr th:each="n : ${notifications}">
+                                <td>
+                                    <div class="fw-semibold small" th:text="${n.title}">Title</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;" th:text="${#strings.abbreviate(n.message, 90)}">Msg</div>
+                                </td>
+                                <td class="small" th:text="${n.user != null ? n.user.fullName : n.targetRole}">Target</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${n.notificationType}">TYPE</span></td>
+                                <td class="small text-muted" th:text="${#temporals.format(n.createdAt, 'dd MMM, hh:mm a')}">Time</td>
+                                <td th:if="${userRole == 'ADMIN'}">
+                                    <form th:action="@{'/admin/notifications/' + ${n.id} + '/delete'}" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

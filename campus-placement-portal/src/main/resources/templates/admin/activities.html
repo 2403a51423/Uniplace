@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Placement Activity Monitor')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('activities')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Monitor University Placement Activity')}"></header>
+
+        <main class="dashboard-content">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <h5 class="fw-bold mb-3">Active &amp; Recent Drives</h5>
+                        <div class="table-responsive">
+                            <table class="table table-portal mb-0">
+                                <thead><tr><th>Company / Role</th><th>Package</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="d : ${drives}">
+                                        <td>
+                                            <div class="fw-bold small" th:text="${d.company.name}">Company</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;" th:text="${d.jobRole}">Role</div>
+                                        </td>
+                                        <td class="small fw-bold text-success" th:text="${d.salaryPackage} + ' LPA'">0 LPA</td>
+                                        <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(d.status.name())}" th:text="${d.status}">OPEN</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <h5 class="fw-bold mb-3">Latest Applications</h5>
+                        <div class="table-responsive">
+                            <table class="table table-portal mb-0">
+                                <thead><tr><th>Student</th><th>Drive</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="a : ${applications}">
+                                        <td class="small fw-semibold" th:text="${a.student.user.fullName}">Student</td>
+                                        <td class="small" th:text="${a.drive.company.name + ' — ' + a.drive.jobRole}">Drive</td>
+                                        <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(a.status.name())}" th:text="${#strings.replace(a.status.name(), '_', ' ')}">APPLIED</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

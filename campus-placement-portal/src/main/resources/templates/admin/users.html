@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Users')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('users')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('User Account Management')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-3 mb-4 d-flex flex-wrap gap-2 align-items-center">
+                <a th:href="@{/admin/users(role='ALL')}" class="btn btn-sm" th:classappend="${roleFilter == 'ALL'} ? 'btn-primary-brand' : 'btn-light border'">All</a>
+                <a th:href="@{/admin/users(role='STUDENT')}" class="btn btn-sm" th:classappend="${roleFilter == 'STUDENT'} ? 'btn-primary-brand' : 'btn-light border'">Students</a>
+                <a th:href="@{/admin/users(role='RECRUITER')}" class="btn btn-sm" th:classappend="${roleFilter == 'RECRUITER'} ? 'btn-primary-brand' : 'btn-light border'">Recruiters</a>
+                <a th:href="@{/admin/users(role='OFFICER')}" class="btn btn-sm" th:classappend="${roleFilter == 'OFFICER'} ? 'btn-primary-brand' : 'btn-light border'">Officers</a>
+                <a th:href="@{/admin/users(role='ADMIN')}" class="btn btn-sm" th:classappend="${roleFilter == 'ADMIN'} ? 'btn-primary-brand' : 'btn-light border'">Admins</a>
+                <input type="text" class="form-control form-control-sm ms-auto" style="max-width: 240px;"
+                       placeholder="Search user..." data-table-search="adminUsersTable">
+            </div>
+
+            <div class="portal-card p-4">
+                <div class="table-responsive">
+                    <table id="adminUsersTable" class="table table-portal mb-0">
+                        <thead><tr><th>User</th><th>Username</th><th>Role</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr th:each="u : ${users}">
+                                <td>
+                                    <div class="fw-bold small" th:text="${u.fullName}">Name</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${u.email}">Email</div>
+                                </td>
+                                <td class="small fw-semibold" th:text="${u.username}">user</td>
+                                <td><span class="badge bg-primary-subtle text-primary" th:text="${u.role}">ROLE</span></td>
+                                <td class="small" th:text="${u.phone ?: '-'}">-</td>
+                                <td>
+                                    <span th:if="${u.enabled}" class="status-pill pill-approved">Active</span>
+                                    <span th:if="${!u.enabled}" class="status-pill pill-rejected">Disabled</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{'/admin/users/' + ${u.id} + '/toggle'}" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm py-0 px-2"
+                                                th:classappend="${u.enabled} ? 'btn-outline-danger' : 'btn-emerald'"
+                                                th:text="${u.enabled} ? 'Disable' : 'Enable'">Toggle</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

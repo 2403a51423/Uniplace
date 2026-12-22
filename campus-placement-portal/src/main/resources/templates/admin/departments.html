@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Departments & Courses')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('departments')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Departments & Courses Management')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Add Academic Department &amp; Courses</h5>
+                <form th:action="@{/admin/departments}" th:object="${departmentForm}" method="post" class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Code *</label>
+                        <input type="text" th:field="*{code}" class="form-control form-control-sm" placeholder="e.g., EEE" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Department Name *</label>
+                        <input type="text" th:field="*{name}" class="form-control form-control-sm" placeholder="Electrical Engineering" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">HOD Name</label>
+                        <input type="text" th:field="*{hodName}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary-brand btn-sm w-100"><i class="bi bi-plus-circle me-1"></i>Save Department</button>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Courses Offered (Comma-separated)</label>
+                        <input type="text" th:field="*{courses}" class="form-control form-control-sm" placeholder="B.Tech EEE, M.Tech Power Systems">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <input type="text" th:field="*{description}" class="form-control form-control-sm">
+                    </div>
+                </form>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">Existing Departments</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead><tr><th>Code</th><th>Department Name</th><th>HOD</th><th>Courses</th><th></th></tr></thead>
+                        <tbody>
+                            <tr th:each="d : ${departments}">
+                                <td><span class="badge bg-primary-subtle text-primary fw-bold" th:text="${d.code}">CSE</span></td>
+                                <td class="fw-semibold small" th:text="${d.name}">Name</td>
+                                <td class="small" th:text="${d.hodName ?: '-'}">-</td>
+                                <td class="small text-muted" th:text="${d.courses ?: '-'}">-</td>
+                                <td>
+                                    <form th:action="@{'/admin/departments/' + ${d.id} + '/delete'}" method="post" data-confirm="Delete this department?" class="m-0">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

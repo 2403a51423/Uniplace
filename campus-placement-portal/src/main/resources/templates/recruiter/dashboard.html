@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recruiter Dashboard')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Recruiter Dashboard')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Approval Status Warning if not yet approved -->
+            <div th:if="${recruiter.approvalStatus.name() != 'APPROVED'}" class="alert alert-warning border-0 shadow-sm mb-4">
+                <i class="bi bi-hourglass-split me-2"></i>
+                <strong>Account Status: <span th:text="${recruiter.approvalStatus}">PENDING</span></strong> —
+                Your recruiter registration is awaiting Administrator approval before you can publish placement drives.
+            </div>
+
+            <!-- Company Banner -->
+            <div class="portal-card p-4 mb-4" style="background: linear-gradient(120deg, #064e3b, #059669); color: #fff;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge bg-white bg-opacity-25 text-white mb-2" th:text="${company.industry ?: 'Corporate Partner'}">Industry</span>
+                        <h2 class="h4 fw-bold mb-1" th:text="${company.name}">Company Name</h2>
+                        <div class="small text-light opacity-75">
+                            <span th:text="${recruiter.user.fullName}">Name</span> &bull; <span th:text="${recruiter.designation}">Designation</span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/recruiter/drives}" class="btn btn-light btn-sm fw-semibold text-success">
+                            <i class="bi bi-plus-circle-fill me-1"></i>Post New Drive
+                        </a>
+                        <a th:href="@{/recruiter/applications}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-people-fill me-1"></i>Review Applicants
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Posted Drives</div>
+                            <div class="kpi-value" th:text="${driveCount}">0</div>
+                        </div>
+                        <div class="kpi-icon icon-blue"><i class="bi bi-megaphone-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Applications</div>
+                            <div class="kpi-value" th:text="${applicationCount}">0</div>
+                        </div>
+                        <div class="kpi-icon icon-purple"><i class="bi bi-file-earmark-person-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Shortlisted</div>
+                            <div class="kpi-value" th:text="${shortlistedCount}">0</div>
+                        </div>
+                        <div class="kpi-icon icon-amber"><i class="bi bi-star-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Selected</div>
+                            <div class="kpi-value" th:text="${selectedCount}">0</div>
+                        </div>
+                        <div class="kpi-icon icon-green"><i class="bi bi-check-circle-fill"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="portal-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Recent Candidate Applications</h5>
+                            <a th:href="@{/recruiter/applications}" class="small fw-semibold text-primary">Manage All</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-portal mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Role</th>
+                                        <th>CGPA</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="a : ${applications}">
+                                        <td>
+                                            <div class="fw-semibold" th:text="${a.student.user.fullName}">Name</div>
+                                            <div class="small text-muted" th:text="${a.student.department.code + ' • ' + a.student.rollNumber}">CSE</div>
+                                        </td>
+                                        <td th:text="${a.drive.jobRole}">Role</td>
+                                        <td class="fw-bold" th:text="${a.student.cgpa ?: '-'}">-</td>
+                                        <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(a.status.name())}" th:text="${#strings.replace(a.status.name(), '_', ' ')}">APPLIED</span></td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(applications)}">
+                                        <td colspan="4" class="text-center text-muted py-3">No applications received yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="portal-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0">Upcoming Interviews</h5>
+                            <a th:href="@{/recruiter/interviews}" class="small fw-semibold text-primary">Schedule</a>
+                        </div>
+                        <div th:if="${!#lists.isEmpty(interviews)}" class="d-flex flex-column gap-2">
+                            <div class="p-3 bg-light rounded-3 border" th:each="i : ${interviews}">
+                                <div class="fw-bold small" th:text="${i.application.student.user.fullName}">Student</div>
+                                <div class="small text-muted" th:text="${i.roundName} + ' • ' + ${#temporals.format(i.scheduledAt, 'dd MMM, hh:mm a')}">Time</div>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(interviews)}" class="small text-muted text-center py-4">
+                            No interviews scheduled yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

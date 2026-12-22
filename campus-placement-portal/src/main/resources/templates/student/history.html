@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Results & Placement History')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('history')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Results & Placement History')}"></header>
+
+        <main class="dashboard-content">
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i>Selection Results &amp; Offers</h5>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(results)}">
+                    <table class="table table-portal mb-0">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Offered Package</th>
+                                <th>Offer Ref</th>
+                                <th>Declared Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${results}">
+                                <td class="fw-bold" th:text="${r.company.name}">Company</td>
+                                <td th:text="${r.drive.jobRole}">Role</td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(r.resultStatus.name())}" th:text="${r.resultStatus}">SELECTED</span></td>
+                                <td class="fw-bold text-success" th:text="${r.offeredPackage != null ? r.offeredPackage + ' LPA' : '-'}">-</td>
+                                <td class="small text-muted" th:text="${r.offerLetterRef ?: '-'}">-</td>
+                                <td th:text="${#temporals.format(r.declaredAt, 'dd MMM yyyy')}">Date</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(results)}" class="empty-state py-4">
+                    <i class="bi bi-award"></i>
+                    <p class="mb-0">No final selection results declared yet.</p>
+                </div>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">Complete Application History</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Academic Year</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="a : ${applications}">
+                                <td class="fw-semibold" th:text="${a.drive.company.name}">Company</td>
+                                <td th:text="${a.drive.jobRole}">Role</td>
+                                <td th:text="${a.drive.academicYear}">2026-2027</td>
+                                <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy')}">Date</td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(a.status.name())}" th:text="${#strings.replace(a.status.name(), '_', ' ')}">APPLIED</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(applications)}">
+                                <td colspan="5" class="text-center text-muted py-3">No application history available.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

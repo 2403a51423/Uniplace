@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Schedule Interviews & Tests')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('interviews')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Aptitude Tests & Interview Scheduling')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Schedule Aptitude Test or Interview</h5>
+                <form th:action="@{/officer/interviews}" method="post" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Application *</label>
+                        <select name="applicationId" class="form-select form-select-sm" required>
+                            <option value="">Select Student Application</option>
+                            <option th:each="a : ${applications}" th:value="${a.id}"
+                                    th:text="${a.student.user.fullName + ' — ' + a.drive.company.name + ' (' + a.drive.jobRole + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Round Name *</label>
+                        <input type="text" name="roundName" class="form-control form-control-sm" placeholder="e.g., Online Aptitude Test" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Type</label>
+                        <select name="roundType" class="form-select form-select-sm">
+                            <option th:each="t : ${roundTypes}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Date &amp; Time *</label>
+                        <input type="datetime-local" name="scheduledAt" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Mode</label>
+                        <select name="mode" class="form-select form-select-sm">
+                            <option th:each="m : ${modes}" th:value="${m}" th:text="${m}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Venue / Meeting Link *</label>
+                        <input type="text" name="venueOrLink" class="form-control form-control-sm" placeholder="Seminar Hall or Meeting URL" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Interviewer / Coordinator</label>
+                        <input type="text" name="interviewerName" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary-brand btn-sm w-100">Schedule</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">All Scheduled Rounds</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead>
+                            <tr><th>Student</th><th>Company / Round</th><th>Date &amp; Time</th><th>Venue / Link</th><th>Result</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="i : ${interviews}">
+                                <td class="fw-semibold small" th:text="${i.application.student.user.fullName}">Name</td>
+                                <td class="small">
+                                    <div class="fw-bold" th:text="${i.application.drive.company.name}">Company</div>
+                                    <div class="text-muted" th:text="${i.roundName + ' (' + i.roundType + ')'}">Round</div>
+                                </td>
+                                <td class="small" th:text="${#temporals.format(i.scheduledAt, 'dd MMM yyyy, hh:mm a')}">Time</td>
+                                <td class="small" th:text="${i.venueOrLink}">Venue</td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(i.result.name())}" th:text="${i.result}">PENDING</span></td>
+                                <td>
+                                    <form th:action="@{'/officer/interviews/' + ${i.id} + '/result'}" method="post" class="d-flex gap-1">
+                                        <select name="result" class="form-select form-select-sm" style="width: 105px;">
+                                            <option th:each="r : ${interviewResults}" th:value="${r}" th:text="${r}" th:selected="${r == i.result}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn-emerald btn-sm py-0 px-2">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

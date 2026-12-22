@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recruiter Approvals')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('recruiters')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Recruiter Registrations & Approvals')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4">
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead><tr><th>Recruiter</th><th>Company</th><th>Designation</th><th>Status</th><th>Approved By</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr th:each="r : ${recruiters}">
+                                <td>
+                                    <div class="fw-bold small" th:text="${r.user.fullName}">Name</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${r.user.email}">email</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold small" th:text="${r.company.name}">Company</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${r.company.industry}">Industry</div>
+                                </td>
+                                <td class="small" th:text="${r.designation}">HR</td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(r.approvalStatus.name())}" th:text="${r.approvalStatus}">PENDING</span></td>
+                                <td class="small text-muted" th:text="${r.approvedBy ?: '-'}">-</td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <form th:action="@{'/admin/recruiters/' + ${r.id} + '/approval'}" method="post" class="m-0">
+                                            <input type="hidden" name="status" value="APPROVED">
+                                            <button type="submit" class="btn btn-emerald btn-sm py-0 px-2">Approve</button>
+                                        </form>
+                                        <form th:action="@{'/admin/recruiters/' + ${r.id} + '/approval'}" method="post" class="m-0">
+                                            <input type="hidden" name="status" value="REJECTED">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Reject</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

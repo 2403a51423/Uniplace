@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Profile & Resume')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('profile')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Profile, Academics & Resume')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <!-- Profile & Academic Form -->
+                <div class="col-lg-8">
+                    <div class="portal-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div>
+                                <h5 class="fw-bold mb-0">Academic &amp; Personal Profile</h5>
+                                <small class="text-muted">Roll Number: <strong th:text="${student.rollNumber}">CSE001</strong></small>
+                            </div>
+                            <span th:if="${student.verified}" class="status-pill pill-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>
+                            <span th:if="${!student.verified}" class="status-pill pill-pending"><i class="bi bi-hourglass-split"></i> Verification Pending</span>
+                        </div>
+
+                        <form th:action="@{/student/profile}" th:object="${profileForm}" method="post" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name *</label>
+                                <input type="text" th:field="*{fullName}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone</label>
+                                <input type="text" th:field="*{phone}" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Department *</label>
+                                <select th:field="*{departmentId}" class="form-select" required>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Course *</label>
+                                <input type="text" th:field="*{course}" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Academic Year *</label>
+                                <input type="text" th:field="*{academicYear}" class="form-control" required>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">10th %</label>
+                                <input type="number" step="0.01" th:field="*{tenthPercentage}" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">12th %</label>
+                                <input type="number" step="0.01" th:field="*{twelfthPercentage}" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">CGPA</label>
+                                <input type="number" step="0.01" th:field="*{cgpa}" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Active Backlogs</label>
+                                <input type="number" min="0" th:field="*{activeBacklogs}" class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Date of Birth</label>
+                                <input type="date" th:field="*{dateOfBirth}" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Gender</label>
+                                <select th:field="*{gender}" class="form-select">
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Technical Skills</label>
+                                <input type="text" th:field="*{skills}" class="form-control" placeholder="e.g., Java, Spring Boot, MySQL, DSA, HTML/CSS">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">LinkedIn URL</label>
+                                <input type="url" th:field="*{linkedinUrl}" class="form-control" placeholder="https://linkedin.com/in/...">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">GitHub URL</label>
+                                <input type="url" th:field="*{githubUrl}" class="form-control" placeholder="https://github.com/...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Address</label>
+                                <textarea th:field="*{address}" rows="2" class="form-control"></textarea>
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn btn-primary-brand px-4">
+                                    <i class="bi bi-save-fill me-2"></i>Save Profile Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Resume Upload & History -->
+                <div class="col-lg-4">
+                    <div class="portal-card p-4 mb-4">
+                        <h5 class="fw-bold mb-2"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Upload Resume (PDF)</h5>
+                        <p class="small text-muted">Upload your latest resume in PDF format (max 5 MB). It will be attached automatically when you apply for drives.</p>
+                        <form th:action="@{/student/resume/upload}" method="post" enctype="multipart/form-data">
+                            <input type="file" name="file" accept=".pdf,application/pdf" class="form-control form-control-sm mb-3" required>
+                            <button type="submit" class="btn btn-emerald btn-sm w-100">
+                                <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload PDF Resume
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="portal-card p-4">
+                        <h6 class="fw-bold mb-3">Uploaded Resumes</h6>
+                        <div th:if="${!#lists.isEmpty(resumes)}" class="d-flex flex-column gap-2">
+                            <div class="p-3 bg-light rounded-3 border" th:each="r : ${resumes}">
+                                <div class="fw-semibold small text-truncate" th:text="${r.fileName}">resume.pdf</div>
+                                <div class="text-muted mb-2" style="font-size: 0.72rem;">
+                                    <span th:text="${r.formattedSize}">120 KB</span> &bull;
+                                    <span th:text="${#temporals.format(r.uploadedAt, 'dd MMM yyyy')}">Date</span>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a th:href="@{'/resumes/' + ${r.id} + '/view'}" target="_blank" class="btn btn-outline-primary btn-sm py-0 px-2">View</a>
+                                    <a th:href="@{'/resumes/' + ${r.id} + '/download'}" class="btn btn-outline-success btn-sm py-0 px-2">Download</a>
+                                    <form th:action="@{'/student/resume/' + ${r.id} + '/delete'}" method="post" data-confirm="Delete this resume?" class="ms-auto m-0">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(resumes)}" class="small text-muted text-center py-3">
+                            No resumes uploaded yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

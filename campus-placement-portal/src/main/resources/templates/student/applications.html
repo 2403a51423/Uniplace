@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Applications')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('applications')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Application Tracking')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div th:if="${!#lists.isEmpty(applications)}" class="d-flex flex-column gap-3">
+                <div class="portal-card p-4" th:each="app : ${applications}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="company-avatar" th:text="${#strings.substring(app.drive.company.name, 0, 1)}">C</div>
+                            <div>
+                                <h5 class="fw-bold mb-0" th:text="${app.drive.jobRole}">Role</h5>
+                                <div class="small text-muted">
+                                    <strong th:text="${app.drive.company.name}">Company</strong> &bull;
+                                    <span th:text="${app.drive.salaryPackage} + ' LPA'">0 LPA</span> &bull;
+                                    Applied on <span th:text="${#temporals.format(app.appliedAt, 'dd MMM yyyy')}">Date</span>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="status-pill fs-6" th:classappend="'pill-' + ${#strings.toLowerCase(app.status.name())}"
+                              th:text="${#strings.replace(app.status.name(), '_', ' ')}">APPLIED</span>
+                    </div>
+
+                    <!-- Visual Progress Stepper -->
+                    <div class="stepper mb-2" th:with="step=${app.progressStep}">
+                        <span class="step-node" th:classappend="${step == -1} ? 'rejected' : (${step >= 1} ? 'done' : '')">
+                            <i class="bi bi-check2"></i> Applied
+                        </span>
+                        <span class="step-node" th:classappend="${step == 2} ? 'current' : (${step > 2} ? 'done' : '')">Under Review</span>
+                        <span class="step-node" th:classappend="${step == 3} ? 'current' : (${step > 3} ? 'done' : '')">Shortlisted</span>
+                        <span class="step-node" th:classappend="${step == 4} ? 'current' : (${step > 4} ? 'done' : '')">Interview</span>
+                        <span class="step-node" th:if="${step != -1}" th:classappend="${step == 5} ? 'current' : ''">Selected</span>
+                        <span class="step-node rejected" th:if="${step == -1}"><i class="bi bi-x-circle"></i> Rejected</span>
+                    </div>
+
+                    <div th:if="${app.recruiterRemarks}" class="small text-secondary bg-light rounded-3 p-2 mt-2">
+                        <strong>Remarks:</strong> <span th:text="${app.recruiterRemarks}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(applications)}" class="portal-card empty-state">
+                <i class="bi bi-send"></i>
+                <h5>No applications submitted yet</h5>
+                <p class="mb-3">Browse available campus placement drives and apply to ones you qualify for.</p>
+                <a th:href="@{/student/drives}" class="btn btn-primary-brand btn-sm">Browse Drives</a>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

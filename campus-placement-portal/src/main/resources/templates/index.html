@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home - University Recruitment Portal')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+
+<!-- Logout confirmation banner -->
+<div class="container mt-3" th:if="${param.logout}">
+    <div class="alert alert-success alert-dismissible fade show alert-auto-dismiss border-0 shadow-sm mb-0">
+        <i class="bi bi-check-circle-fill me-2"></i>You have been signed out successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="hero-badge">
+                    <i class="bi bi-stars text-warning"></i> Placement Season 2026–2027 Now Open
+                </span>
+                <h1 class="hero-title">Connecting Bright Campus Talent With Leading Global Employers</h1>
+                <p class="hero-subtitle">
+                    A centralized, transparent, and automated university placement portal replacing spreadsheets and emails. Explore live drives, check smart eligibility, upload resumes, and track interviews in real time.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a th:href="@{/student/register}" class="btn btn-emerald btn-lg px-4">
+                        <i class="bi bi-mortarboard-fill me-2"></i>Student Registration
+                    </a>
+                    <a th:href="@{/drives}" class="btn btn-light btn-lg px-4 fw-semibold text-dark">
+                        <i class="bi bi-briefcase-fill me-2 text-primary"></i>Explore Drives
+                    </a>
+                    <a th:href="@{/recruiter/login}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-building me-2"></i>Recruiter Portal
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-glass-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-white"><i class="bi bi-graph-up-arrow text-info me-2"></i>Live Placement Snapshot</span>
+                        <span class="badge bg-success bg-opacity-75 rounded-pill px-3">Live DB</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="hero-mini-stat">
+                                <div class="text-info fw-bold fs-3" th:text="${stats.totalStudents}">0</div>
+                                <div class="small text-light opacity-75">Registered Students</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="hero-mini-stat">
+                                <div class="text-warning fw-bold fs-3" th:text="${stats.totalCompanies}">0</div>
+                                <div class="small text-light opacity-75">Recruiting Companies</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="hero-mini-stat">
+                                <div class="text-success fw-bold fs-3" th:text="${stats.placementPercentage} + '%'">0%</div>
+                                <div class="small text-light opacity-75">Placement Rate</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="hero-mini-stat">
+                                <div class="text-white fw-bold fs-3" th:text="${stats.highestPackage} + ' LPA'">0 LPA</div>
+                                <div class="small text-light opacity-75">Highest Package</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-top border-light border-opacity-10 d-flex justify-content-between align-items-center small">
+                        <span class="text-light opacity-75"><i class="bi bi-calendar-check me-1"></i> <span th:text="${stats.openDrives}">0</span> Active Drives Open</span>
+                        <span class="text-light opacity-75">Avg: <strong class="text-white" th:text="${stats.averagePackage} + ' LPA'">0 LPA</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Key Metrics Strip -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Eligible Students</div>
+                        <div class="kpi-value" th:text="${stats.eligibleStudents}">0</div>
+                    </div>
+                    <div class="kpi-icon icon-blue"><i class="bi bi-person-check-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Students Placed</div>
+                        <div class="kpi-value" th:text="${stats.placedStudents}">0</div>
+                    </div>
+                    <div class="kpi-icon icon-green"><i class="bi bi-trophy-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Active Drives</div>
+                        <div class="kpi-value" th:text="${stats.openDrives}">0</div>
+                    </div>
+                    <div class="kpi-icon icon-purple"><i class="bi bi-briefcase-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Total Applications</div>
+                        <div class="kpi-value" th:text="${stats.totalApplications}">0</div>
+                    </div>
+                    <div class="kpi-icon icon-amber"><i class="bi bi-send-check-fill"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Latest Placement Opportunities -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="text-primary fw-bold small text-uppercase">Open Opportunities</span>
+                <h2 class="section-heading mb-1">Latest Placement Drives</h2>
+                <p class="text-muted mb-0">Live opportunities fetched directly from our placement database.</p>
+            </div>
+            <a th:href="@{/drives}" class="btn btn-outline-primary fw-semibold">
+                View All Drives <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(latestDrives)}">
+            <div class="col-md-6 col-lg-4" th:each="drive : ${latestDrives}">
+                <div class="portal-card portal-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="company-avatar" th:text="${#strings.substring(drive.company.name, 0, 1).toUpperCase()}">C</div>
+                            <div>
+                                <div class="fw-bold text-dark" th:text="${drive.company.name}">Company</div>
+                                <div class="small text-muted" th:text="${drive.location}">Location</div>
+                            </div>
+                        </div>
+                        <span class="status-pill pill-open" th:text="${drive.status}">OPEN</span>
+                    </div>
+                    <h5 class="fw-bold mb-1" th:text="${drive.jobRole}">Job Role</h5>
+                    <p class="small text-muted mb-3" th:text="${#strings.abbreviate(drive.jobDescription, 100)}">Description</p>
+                    <div class="d-flex flex-wrap gap-2 mb-3 small">
+                        <span class="badge bg-light text-dark border"><i class="bi bi-cash-stack text-success me-1"></i><span th:text="${drive.salaryPackage} + ' LPA'">0 LPA</span></span>
+                        <span class="badge bg-light text-dark border"><i class="bi bi-briefcase me-1 text-primary"></i><span th:text="${drive.jobType}">Full-Time</span></span>
+                        <span class="badge bg-light text-dark border" th:if="${drive.eligibilityCriteria != null}">
+                            <i class="bi bi-mortarboard me-1 text-warning"></i>Min CGPA <span th:text="${drive.eligibilityCriteria.minCgpa}">7.0</span>
+                        </span>
+                    </div>
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted"><i class="bi bi-clock me-1"></i>Due: <strong th:text="${drive.applicationDeadline}">Date</strong></span>
+                        <a th:href="@{'/drives/' + ${drive.id}}" class="btn btn-primary-brand btn-sm px-3">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(latestDrives)}" class="portal-card empty-state">
+            <i class="bi bi-briefcase"></i>
+            <h5>No open drives at the moment</h5>
+            <p class="mb-0">Check back soon as recruiters post upcoming placement drives.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Top Recruiting Companies -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-primary fw-bold small text-uppercase">Industry Partners</span>
+            <h2 class="section-heading">Top Recruiting Companies</h2>
+            <p class="text-muted">Explore organizations actively partnering with our university Placement Cell.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-2" th:each="comp : ${companies}">
+                <a th:href="@{'/companies/' + ${comp.id}}" class="d-block h-100 text-decoration-none">
+                    <div class="company-pill-card d-flex flex-column align-items-center justify-content-center">
+                        <div class="company-avatar mb-2" th:text="${#strings.substring(comp.name, 0, 1).toUpperCase()}">C</div>
+                        <div class="fw-bold text-dark small" th:text="${comp.name}">Company</div>
+                        <div class="text-muted" style="font-size: 0.72rem;" th:text="${comp.industry}">Industry</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How the Placement Process Works -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="text-primary fw-bold small text-uppercase">Seamless Workflow</span>
+            <h2 class="section-heading">How the Placement Process Works</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card p-4 h-100">
+                    <div class="process-step-num">1</div>
+                    <h5 class="fw-bold">Register &amp; Verify</h5>
+                    <p class="small text-muted mb-0">Students create profiles, add 10th/12th/CGPA details, upload PDF resumes and get verified by Placement Officers.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card p-4 h-100">
+                    <div class="process-step-num">2</div>
+                    <h5 class="fw-bold">Smart Eligibility Check</h5>
+                    <p class="small text-muted mb-0">The portal automatically validates CGPA, marks, backlogs, and department rules before applying to any drive.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card p-4 h-100">
+                    <div class="process-step-num">3</div>
+                    <h5 class="fw-bold">Shortlist &amp; Interview</h5>
+                    <p class="small text-muted mb-0">Recruiters review resumes, shortlist candidates, and schedule aptitude, technical, and HR rounds with auto-notifications.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card p-4 h-100">
+                    <div class="process-step-num">4</div>
+                    <h5 class="fw-bold">Offers &amp; Analytics</h5>
+                    <p class="small text-muted mb-0">Final results are published instantly, updating student placement status, dashboards, charts, and downloadable reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Role-Based Login Portals -->
+<section class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-primary fw-bold small text-uppercase">Secure Role-Based Access</span>
+            <h2 class="section-heading">Choose Your Portal</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card portal-card-hover p-4 h-100 text-center">
+                    <div class="kpi-icon icon-blue mx-auto mb-3"><i class="bi bi-mortarboard-fill"></i></div>
+                    <h5 class="fw-bold">Students</h5>
+                    <p class="small text-muted">Manage academic profile, upload resume, apply to eligible drives &amp; track status.</p>
+                    <a th:href="@{/student/login}" class="btn btn-primary-brand btn-sm w-100">Student Login</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card portal-card-hover p-4 h-100 text-center">
+                    <div class="kpi-icon icon-green mx-auto mb-3"><i class="bi bi-building-fill-check"></i></div>
+                    <h5 class="fw-bold">Recruiters</h5>
+                    <p class="small text-muted">Post opportunities, review applicants, download resumes &amp; schedule interviews.</p>
+                    <a th:href="@{/recruiter/login}" class="btn btn-emerald btn-sm w-100">Recruiter Login</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card portal-card-hover p-4 h-100 text-center">
+                    <div class="kpi-icon icon-amber mx-auto mb-3"><i class="bi bi-person-badge-fill"></i></div>
+                    <h5 class="fw-bold">Placement Officers</h5>
+                    <p class="small text-muted">Verify records, coordinate drives, manage eligibility &amp; export placement reports.</p>
+                    <a th:href="@{/officer/login}" class="btn btn-warning btn-sm w-100 text-dark fw-semibold">Officer Login</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-card portal-card-hover p-4 h-100 text-center">
+                    <div class="kpi-icon icon-red mx-auto mb-3"><i class="bi bi-shield-lock-fill"></i></div>
+                    <h5 class="fw-bold">Administrators</h5>
+                    <p class="small text-muted">Approve recruiters, manage users &amp; departments, and oversee system metrics.</p>
+                    <a th:href="@{/admin/login}" class="btn btn-dark btn-sm w-100 fw-semibold">Admin Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

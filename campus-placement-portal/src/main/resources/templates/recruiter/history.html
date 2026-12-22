@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recruitment History')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('history')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Recruitment History & Selection Results')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Declared Candidate Results</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Role</th>
+                                <th>Package</th>
+                                <th>Status</th>
+                                <th>Offer Ref</th>
+                                <th>Declared</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${results}">
+                                <td>
+                                    <div class="fw-bold" th:text="${r.student.user.fullName}">Name</div>
+                                    <div class="small text-muted" th:text="${r.student.rollNumber + ' • ' + r.student.department.code}">Roll</div>
+                                </td>
+                                <td th:text="${r.drive.jobRole}">Role</td>
+                                <td class="fw-bold text-success" th:text="${r.offeredPackage != null ? r.offeredPackage + ' LPA' : '-'}">-</td>
+                                <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(r.resultStatus.name())}" th:text="${r.resultStatus}">SELECTED</span></td>
+                                <td class="small text-muted" th:text="${r.offerLetterRef ?: '-'}">-</td>
+                                <td class="small" th:text="${#temporals.format(r.declaredAt, 'dd MMM yyyy')}">Date</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(results)}">
+                                <td colspan="6" class="text-center text-muted py-4">No recruitment results recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

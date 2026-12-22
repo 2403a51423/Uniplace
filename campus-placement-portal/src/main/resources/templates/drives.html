@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Placement Drives')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('drives')}"></nav>
+
+<main class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h1 class="section-heading mb-1">Campus Placement Drives</h1>
+            <p class="text-muted mb-0">Search and filter opportunities by company, job role, salary package, and eligibility.</p>
+        </div>
+        <a th:if="${currentStudent == null}" th:href="@{/student/login}" class="btn btn-outline-primary">
+            <i class="bi bi-check2-circle me-1"></i>Login to Check Eligibility
+        </a>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <form th:action="@{/drives}" method="get" class="portal-card p-3 p-md-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Search Role / Company</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="e.g., Software, Microsoft, Analyst">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Min Package (LPA)</label>
+                <input type="number" step="0.5" name="minPackage" th:value="${minPackage}" class="form-control" placeholder="e.g., 8">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Company</label>
+                <select name="companyId" class="form-select">
+                    <option value="">All Companies</option>
+                    <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${companyId != null and companyId == c.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Drive Status</label>
+                <select name="status" class="form-select">
+                    <option value="ALL" th:selected="${statusFilter == 'ALL'}">All Statuses</option>
+                    <option value="OPEN" th:selected="${statusFilter == 'OPEN'}">Open</option>
+                    <option value="UPCOMING" th:selected="${statusFilter == 'UPCOMING'}">Upcoming</option>
+                    <option value="CLOSED" th:selected="${statusFilter == 'CLOSED'}">Closed</option>
+                    <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">Completed</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                <div class="form-check" th:if="${currentStudent != null}">
+                    <input class="form-check-input" type="checkbox" id="eligibleOnly" name="eligibleOnly" value="true" th:checked="${eligibleOnly}">
+                    <label class="form-check-label small fw-semibold text-success" for="eligibleOnly">
+                        Show only drives I am eligible for
+                    </label>
+                </div>
+                <div class="ms-auto d-flex gap-2">
+                    <a th:href="@{/drives}" class="btn btn-light border btn-sm px-3">Reset</a>
+                    <button type="submit" class="btn btn-primary-brand btn-sm px-4">
+                        <i class="bi bi-funnel-fill me-1"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Results Grid -->
+    <div class="row g-4" th:if="${!#lists.isEmpty(drives)}">
+        <div class="col-md-6 col-lg-4" th:each="drive : ${drives}">
+            <div class="portal-card portal-card-hover p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="company-avatar" th:text="${#strings.substring(drive.company.name, 0, 1).toUpperCase()}">C</div>
+                        <div>
+                            <a th:href="@{'/companies/' + ${drive.company.id}}" class="fw-bold text-dark" th:text="${drive.company.name}">Company</a>
+                            <div class="small text-muted" th:text="${drive.location}">Location</div>
+                        </div>
+                    </div>
+                    <span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(drive.status.name())}" th:text="${drive.status}">OPEN</span>
+                </div>
+                <h5 class="fw-bold mb-1" th:text="${drive.jobRole}">Role</h5>
+                <div class="small text-primary fw-semibold mb-2" th:text="${drive.title}">Title</div>
+                <p class="small text-muted mb-3" th:text="${#strings.abbreviate(drive.jobDescription, 110)}">Desc</p>
+
+                <div class="d-flex flex-wrap gap-2 mb-3 small">
+                    <span class="badge bg-light text-dark border"><i class="bi bi-cash-stack text-success me-1"></i><span th:text="${drive.salaryPackage} + ' LPA'">0 LPA</span></span>
+                    <span class="badge bg-light text-dark border" th:if="${drive.eligibilityCriteria != null}">
+                        CGPA &ge; <span th:text="${drive.eligibilityCriteria.minCgpa}">7</span>
+                    </span>
+                    <span class="badge bg-light text-dark border" th:if="${drive.eligibilityCriteria != null}">
+                        Backlogs &le; <span th:text="${drive.eligibilityCriteria.maxBacklogs}">0</span>
+                    </span>
+                </div>
+
+                <!-- Smart Eligibility Badge for logged-in students -->
+                <div th:if="${currentStudent != null and eligibilityMap.containsKey(drive.id)}" class="mb-3">
+                    <span th:if="${appliedDriveIds.contains(drive.id)}" class="status-pill pill-applied">
+                        <i class="bi bi-check2-all"></i> Already Applied
+                    </span>
+                    <span th:if="${!appliedDriveIds.contains(drive.id) and eligibilityMap.get(drive.id).eligible}" class="status-pill pill-selected">
+                        <i class="bi bi-check-circle-fill"></i> Eligible
+                    </span>
+                    <span th:if="${!appliedDriveIds.contains(drive.id) and !eligibilityMap.get(drive.id).eligible}" class="status-pill pill-rejected">
+                        <i class="bi bi-x-circle-fill"></i> Not Eligible
+                    </span>
+                </div>
+
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                    <div class="small text-muted">
+                        <div>Drive: <strong th:text="${drive.driveDate}">Date</strong></div>
+                        <div>Deadline: <span th:text="${drive.applicationDeadline}">Deadline</span></div>
+                    </div>
+                    <a th:href="@{'/drives/' + ${drive.id}}" class="btn btn-primary-brand btn-sm px-3">Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(drives)}" class="portal-card empty-state">
+        <i class="bi bi-search"></i>
+        <h5>No placement drives match your filters</h5>
+        <p class="mb-3">Try clearing your search keyword or lowering the minimum package filter.</p>
+        <a th:href="@{/drives}" class="btn btn-outline-primary btn-sm">Clear Filters</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Company Profile')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('company')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Company Profile Management')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 p-md-5" style="max-width: 820px;">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div class="company-avatar" style="width: 56px; height: 56px; font-size: 1.5rem;"
+                         th:text="${#strings.substring(company.name, 0, 1).toUpperCase()}">C</div>
+                    <div>
+                        <h4 class="fw-bold mb-0" th:text="${company.name}">Company</h4>
+                        <span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(recruiter.approvalStatus.name())}"
+                              th:text="${recruiter.approvalStatus}">APPROVED</span>
+                    </div>
+                </div>
+
+                <form th:action="@{/recruiter/company}" th:object="${company}" method="post" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Industry</label>
+                        <input type="text" th:field="*{industry}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Your Designation</label>
+                        <input type="text" name="designation" th:value="${recruiter.designation}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Website</label>
+                        <input type="url" th:field="*{website}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Location / HQ</label>
+                        <input type="text" th:field="*{location}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">HR Email</label>
+                        <input type="email" th:field="*{hrEmail}" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">HR Phone</label>
+                        <input type="text" th:field="*{hrPhone}" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Company Description</label>
+                        <textarea th:field="*{description}" rows="4" class="form-control"></textarea>
+                    </div>
+                    <div class="col-12 pt-2">
+                        <button type="submit" class="btn btn-emerald px-4">
+                            <i class="bi bi-save-fill me-2"></i>Update Company Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

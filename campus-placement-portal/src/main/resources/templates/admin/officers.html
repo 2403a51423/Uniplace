@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Placement Officers')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('officers')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Placement Officers Management')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="portal-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Create New Placement Officer Account</h5>
+                <form th:action="@{/admin/officers}" method="post" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Full Name *</label>
+                        <input type="text" name="fullName" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Username *</label>
+                        <input type="text" name="username" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Email *</label>
+                        <input type="email" name="email" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Password *</label>
+                        <input type="password" name="password" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Employee ID *</label>
+                        <input type="text" name="employeeId" class="form-control form-control-sm" placeholder="TPO-002" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Phone *</label>
+                        <input type="text" name="phone" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Designation *</label>
+                        <input type="text" name="designation" class="form-control form-control-sm" placeholder="Coordinator" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Department</label>
+                        <select name="departmentId" class="form-select form-select-sm">
+                            <option value="">All Departments</option>
+                            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary-brand btn-sm w-100">Add Officer</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="portal-card p-4">
+                <h5 class="fw-bold mb-3">Placement Officers</h5>
+                <div class="table-responsive">
+                    <table class="table table-portal mb-0">
+                        <thead><tr><th>Employee ID</th><th>Officer Name</th><th>Designation</th><th>Department</th><th>Office</th></tr></thead>
+                        <tbody>
+                            <tr th:each="o : ${officers}">
+                                <td class="fw-bold small" th:text="${o.employeeId}">TPO-001</td>
+                                <td>
+                                    <div class="fw-semibold small" th:text="${o.user.fullName}">Name</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${o.user.email}">email</div>
+                                </td>
+                                <td class="small" th:text="${o.designation}">Head</td>
+                                <td class="small" th:text="${o.department != null ? o.department.code : 'ALL'}">ALL</td>
+                                <td class="small text-muted" th:text="${o.officeLocation ?: '-'}">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

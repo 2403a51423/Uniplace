@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Placement Drives - Student')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('drives')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Available Placement Drives')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <form method="get" class="portal-card p-3 mb-4">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search company or job role...">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.5" name="minPackage" th:value="${minPackage}" class="form-control form-control-sm" placeholder="Min LPA">
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="eligCheck" name="eligibleOnly" value="true" th:checked="${eligibleOnly}">
+                            <label class="form-check-label small fw-semibold text-success" for="eligCheck">Eligible Drives Only</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <a th:href="@{/student/drives}" class="btn btn-light border btn-sm me-1">Reset</a>
+                        <button type="submit" class="btn btn-primary-brand btn-sm px-3">Filter</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-xl-4" th:each="drive : ${drives}">
+                    <div class="portal-card p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="company-avatar" style="width: 42px; height: 42px;" th:text="${#strings.substring(drive.company.name, 0, 1)}">C</div>
+                                <div>
+                                    <div class="fw-bold small" th:text="${drive.company.name}">Company</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${drive.location}">Location</div>
+                                </div>
+                            </div>
+                            <span class="fw-bold text-success small" th:text="${drive.salaryPackage} + ' LPA'">0 LPA</span>
+                        </div>
+                        <h6 class="fw-bold mb-1" th:text="${drive.jobRole}">Role</h6>
+                        <p class="small text-muted mb-3" th:text="${#strings.abbreviate(drive.jobDescription, 95)}"></p>
+
+                        <div class="mb-3" th:if="${eligibilityMap.containsKey(drive.id)}">
+                            <span th:if="${appliedDriveIds.contains(drive.id)}" class="status-pill pill-applied"><i class="bi bi-check2-all"></i> Applied</span>
+                            <span th:if="${!appliedDriveIds.contains(drive.id) and eligibilityMap.get(drive.id).eligible}" class="status-pill pill-selected"><i class="bi bi-check-circle-fill"></i> Eligible</span>
+                            <span th:if="${!appliedDriveIds.contains(drive.id) and !eligibilityMap.get(drive.id).eligible}" class="status-pill pill-rejected"><i class="bi bi-x-circle-fill"></i> Not Eligible</span>
+                            <div class="small text-muted mt-1" th:if="${!eligibilityMap.get(drive.id).eligible}" style="font-size: 0.72rem;"
+                                 th:text="${eligibilityMap.get(drive.id).summary}">Reason</div>
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">Due: <strong th:text="${drive.applicationDeadline}">Date</strong></span>
+                            <a th:href="@{'/drives/' + ${drive.id}}" class="btn btn-primary-brand btn-sm">View &amp; Apply</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(drives)}" class="portal-card empty-state">
+                <i class="bi bi-briefcase"></i>
+                <h5>No open drives found</h5>
+                <p class="mb-0">Try unchecking "Eligible Drives Only" or clearing your search.</p>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review Applications')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('applications')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Candidate Applications & Shortlisting')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <form method="get" class="portal-card p-3 mb-4 d-flex flex-wrap gap-2 align-items-center">
+                <label class="small fw-semibold me-1">Filter by Drive:</label>
+                <select name="driveId" class="form-select form-select-sm" style="max-width: 300px;" onchange="this.form.submit()">
+                    <option value="">All Drives</option>
+                    <option th:each="d : ${drives}" th:value="${d.id}" th:text="${d.jobRole + ' (' + d.title + ')'}"
+                            th:selected="${selectedDriveId != null and selectedDriveId == d.id}"></option>
+                </select>
+                <input type="text" class="form-control form-control-sm ms-auto" style="max-width: 240px;"
+                       placeholder="Quick search student..." data-table-search="recruiterAppsTable">
+            </form>
+
+            <div class="portal-card p-4">
+                <div class="table-responsive">
+                    <table id="recruiterAppsTable" class="table table-portal mb-0">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Academics</th>
+                                <th>Role</th>
+                                <th>Resume</th>
+                                <th>Status</th>
+                                <th>Update Status</th>
+                                <th>Quick Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="a : ${applications}">
+                                <td>
+                                    <div class="fw-bold" th:text="${a.student.user.fullName}">Name</div>
+                                    <div class="small text-muted" th:text="${a.student.rollNumber + ' • ' + a.student.department.code}">Roll</div>
+                                    <div class="small text-muted" th:text="${a.student.user.email}">email</div>
+                                </td>
+                                <td class="small">
+                                    <div>CGPA: <strong th:text="${a.student.cgpa ?: '-'}">-</strong></div>
+                                    <div class="text-muted">10th: <span th:text="${a.student.tenthPercentage ?: '-'}"></span>% | 12th: <span th:text="${a.student.twelfthPercentage ?: '-'}"></span>%</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold small" th:text="${a.drive.jobRole}">Role</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy')}">Date</div>
+                                </td>
+                                <td>
+                                    <a th:if="${a.resume != null}" th:href="@{'/resumes/' + ${a.resume.id} + '/download'}"
+                                       class="btn btn-sm btn-outline-danger py-0 px-2">
+                                        <i class="bi bi-file-pdf me-1"></i>PDF
+                                    </a>
+                                    <span th:if="${a.resume == null}" class="small text-muted">No file</span>
+                                </td>
+                                <td>
+                                    <span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(a.status.name())}"
+                                          th:text="${#strings.replace(a.status.name(), '_', ' ')}">APPLIED</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{'/recruiter/applications/' + ${a.id} + '/status'}" method="post" class="d-flex gap-1 align-items-center">
+                                        <select name="status" class="form-select form-select-sm" style="width: 145px;">
+                                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${#strings.replace(st.name(), '_', ' ')}"
+                                                    th:selected="${st == a.status}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary-brand btn-sm py-1 px-2">Save</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form th:action="@{/recruiter/results}" method="post" class="d-flex gap-1 align-items-center">
+                                        <input type="hidden" name="applicationId" th:value="${a.id}">
+                                        <input type="hidden" name="offeredPackage" th:value="${a.drive.salaryPackage}">
+                                        <select name="resultStatus" class="form-select form-select-sm" style="width: 115px;">
+                                            <option value="SELECTED">Selected</option>
+                                            <option value="WAITLISTED">Waitlisted</option>
+                                            <option value="REJECTED">Rejected</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-emerald btn-sm py-1 px-2" title="Declare Final Result">
+                                            <i class="bi bi-award"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(applications)}">
+                                <td colspan="7" class="text-center text-muted py-4">No applications found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

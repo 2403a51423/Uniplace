@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Placement Officer Dashboard')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Placement Officer Dashboard')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- KPIs -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Total Students</div>
+                            <div class="kpi-value" th:text="${stats.totalStudents}">0</div>
+                            <small class="text-muted"><span th:text="${stats.verifiedStudents}">0</span> verified</small>
+                        </div>
+                        <div class="kpi-icon icon-blue"><i class="bi bi-mortarboard-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Students Placed</div>
+                            <div class="kpi-value" th:text="${stats.placedStudents}">0</div>
+                            <small class="text-success fw-semibold" th:text="${stats.placementPercentage} + '% rate'">0%</small>
+                        </div>
+                        <div class="kpi-icon icon-green"><i class="bi bi-trophy-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Companies / Drives</div>
+                            <div class="kpi-value" th:text="${stats.totalCompanies}">0</div>
+                            <small class="text-muted"><span th:text="${stats.openDrives}">0</span> open drives</small>
+                        </div>
+                        <div class="kpi-icon icon-purple"><i class="bi bi-building-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Pending Verify</div>
+                            <div class="kpi-value" th:text="${#lists.size(pendingStudents)}">0</div>
+                            <small class="text-warning fw-semibold">Action needed</small>
+                        </div>
+                        <div class="kpi-icon icon-amber"><i class="bi bi-person-exclamation"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Charts -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="portal-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Department-Wise Placement Progress</h6>
+                        <div style="height: 250px;"><canvas id="deptPlacementChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="portal-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Application Status Distribution</h6>
+                        <div style="height: 250px;"><canvas id="appStatusChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Students Awaiting Verification</h6>
+                            <a th:href="@{/officer/students}" class="small text-primary fw-semibold">Manage All</a>
+                        </div>
+                        <div class="table-responsive" th:if="${!#lists.isEmpty(pendingStudents)}">
+                            <table class="table table-portal mb-0">
+                                <thead>
+                                    <tr><th>Student</th><th>Dept / CGPA</th><th>Action</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="s : ${pendingStudents}">
+                                        <td>
+                                            <div class="fw-semibold small" th:text="${s.user.fullName}">Name</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;" th:text="${s.rollNumber}">Roll</div>
+                                        </td>
+                                        <td class="small" th:text="${s.department.code + ' • ' + (s.cgpa ?: '-')}">CSE</td>
+                                        <td>
+                                            <form th:action="@{'/officer/students/' + ${s.id} + '/verify'}" method="post" class="m-0">
+                                                <input type="hidden" name="verified" value="true">
+                                                <button type="submit" class="btn btn-emerald btn-sm py-0 px-2">Verify</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:if="${#lists.isEmpty(pendingStudents)}" class="small text-success text-center py-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>All student profiles are verified!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Recent Placement Drives</h6>
+                            <a th:href="@{/officer/drives}" class="small text-primary fw-semibold">Manage Drives</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-portal mb-0">
+                                <thead>
+                                    <tr><th>Company / Role</th><th>Package</th><th>Status</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="d : ${recentDrives}">
+                                        <td>
+                                            <div class="fw-semibold small" th:text="${d.company.name}">Company</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;" th:text="${d.jobRole}">Role</div>
+                                        </td>
+                                        <td class="small fw-bold text-success" th:text="${d.salaryPackage} + ' LPA'">0 LPA</td>
+                                        <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(d.status.name())}" th:text="${d.status}">OPEN</span></td>
+                                        <td><a th:href="@{'/officer/drives/' + ${d.id} + '/eligibility'}" class="btn btn-outline-primary btn-sm py-0 px-2">Eligibility</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

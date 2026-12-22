@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="dashboard-shell">
+    <aside th:replace="~{fragments/dashboard :: sidebar('dashboard')}"></aside>
+    <div th:replace="~{fragments/dashboard :: backdrop}"></div>
+
+    <div class="dashboard-main">
+        <header th:replace="~{fragments/dashboard :: topbar('Administrator Dashboard')}"></header>
+
+        <main class="dashboard-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Total Users</div>
+                            <div class="kpi-value" th:text="${totalUsers}">0</div>
+                            <small class="text-muted"><span th:text="${studentUsers}">0</span> students, <span th:text="${recruiterUsers}">0</span> recruiters</small>
+                        </div>
+                        <div class="kpi-icon icon-blue"><i class="bi bi-people-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Pending Recruiters</div>
+                            <div class="kpi-value" th:text="${#lists.size(pendingRecruiters)}">0</div>
+                            <small class="text-warning fw-semibold">Awaiting approval</small>
+                        </div>
+                        <div class="kpi-icon icon-amber"><i class="bi bi-person-check-fill"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Placement Rate</div>
+                            <div class="kpi-value" th:text="${stats.placementPercentage} + '%'">0%</div>
+                            <small class="text-success fw-semibold"><span th:text="${stats.placedStudents}">0</span> placed</small>
+                        </div>
+                        <div class="kpi-icon icon-green"><i class="bi bi-graph-up-arrow"></i></div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-label">Departments</div>
+                            <div class="kpi-value" th:text="${#lists.size(departments)}">0</div>
+                            <small class="text-muted"><span th:text="${stats.totalCompanies}">0</span> companies</small>
+                        </div>
+                        <div class="kpi-icon icon-purple"><i class="bi bi-diagram-3-fill"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="portal-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Department-Wise Placement Overview</h6>
+                        <div style="height: 250px;"><canvas id="deptPlacementChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="portal-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Top Recruiting Companies</h6>
+                        <div style="height: 250px;"><canvas id="companySelectionChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Pending Recruiter Approvals</h6>
+                            <a th:href="@{/admin/recruiters}" class="small text-primary fw-semibold">View All</a>
+                        </div>
+                        <div th:if="${!#lists.isEmpty(pendingRecruiters)}" class="d-flex flex-column gap-2">
+                            <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center gap-2" th:each="r : ${pendingRecruiters}">
+                                <div>
+                                    <div class="fw-bold small" th:text="${r.user.fullName + ' — ' + r.company.name}">Name</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;" th:text="${r.designation + ' • ' + r.user.email}">Role</div>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <form th:action="@{'/admin/recruiters/' + ${r.id} + '/approval'}" method="post" class="m-0">
+                                        <input type="hidden" name="status" value="APPROVED">
+                                        <button type="submit" class="btn btn-emerald btn-sm py-0 px-2">Approve</button>
+                                    </form>
+                                    <form th:action="@{'/admin/recruiters/' + ${r.id} + '/approval'}" method="post" class="m-0">
+                                        <input type="hidden" name="status" value="REJECTED">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Reject</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(pendingRecruiters)}" class="small text-success text-center py-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>No pending recruiter registrations.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="portal-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Recently Registered Users</h6>
+                            <a th:href="@{/admin/users}" class="small text-primary fw-semibold">Manage Users</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-portal mb-0">
+                                <thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="u : ${recentUsers}">
+                                        <td>
+                                            <div class="fw-semibold small" th:text="${u.fullName}">Name</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;" th:text="${u.email}">Email</div>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border" th:text="${u.role}">ROLE</span></td>
+                                        <td>
+                                            <span th:if="${u.enabled}" class="status-pill pill-approved">Active</span>
+                                            <span th:if="${!u.enabled}" class="status-pill pill-rejected">Disabled</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
