@@ -9,9 +9,9 @@
     <div class="dashboard-main">
         <header th:replace="~{fragments/dashboard :: topbar('Smart Eligibility Report')}"></header>
 
-        <main class="dashboard-content" th:with="bp=${basePath != null ? basePath : '/officer'}">
+        <main class="dashboard-content">
             <div class="mb-3">
-                <a th:href="@{${bp + '/drives'}}" class="small text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Drives</a>
+                <a th:href="@{/officer/drives}" class="small text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Drives</a>
             </div>
 
             <div class="portal-card p-4 mb-4">

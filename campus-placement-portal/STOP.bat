@@ -39,4 +39,5 @@ if "!STOPPED!"=="1" (
     echo [INFO] No running server instance was found on port %PORT%.
 )
 echo.
-timeout /t 2 >nul
+ping -n 3 127.0.0.1 >nul
+exit /b 0

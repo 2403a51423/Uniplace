@@ -168,6 +168,16 @@ public class PublicController {
         return "login-select";
     }
 
+    @GetMapping("/dashboard")
+    public String redirectToRoleDashboard(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        return userRepository.findByUsername(auth.getName())
+                .map(u -> "redirect:" + com.example.campusplacement.config.SecurityConfig.dashboardUrlForRole(u.getRole()))
+                .orElse("redirect:/login");
+    }
+
     @GetMapping("/student/login")
     public String studentLogin(Model model) {
         model.addAttribute("portalRole", "STUDENT");

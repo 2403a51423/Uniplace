@@ -7,13 +7,13 @@
     <div th:replace="~{fragments/dashboard :: backdrop}"></div>
 
     <div class="dashboard-main">
-        <header th:replace="~{fragments/dashboard :: topbar('Student Records & Registration Approvals')}"></header>
+        <header th:replace="~{fragments/dashboard :: topbar('Student Records & Verification')}"></header>
 
-        <main class="dashboard-content" th:with="bp=${basePath != null ? basePath : '/officer'}">
+        <main class="dashboard-content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
 
             <form method="get" class="portal-card p-3 mb-4 row g-2 align-items-center m-0">
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <select name="departmentId" class="form-select form-select-sm">
                         <option value="">All Departments</option>
                         <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}" th:selected="${departmentId == d.id}"></option>
@@ -27,25 +27,16 @@
                 </div>
                 <div class="col-md-2">
                     <select name="status" class="form-select form-select-sm">
-                        <option value="">Placement Status</option>
+                        <option value="">All Status</option>
                         <option value="UNPLACED" th:selected="${status != null and status.name() == 'UNPLACED'}">Unplaced</option>
                         <option value="PLACED" th:selected="${status != null and status.name() == 'PLACED'}">Placed</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <select name="approvalStatus" class="form-select form-select-sm">
-                        <option value="">Approval Status</option>
-                        <option value="PENDING" th:selected="${approvalStatus != null and approvalStatus.name() == 'PENDING'}">Pending</option>
-                        <option value="APPROVED" th:selected="${approvalStatus != null and approvalStatus.name() == 'APPROVED'}">Approved</option>
-                        <option value="REJECTED" th:selected="${approvalStatus != null and approvalStatus.name() == 'REJECTED'}">Rejected</option>
-                    </select>
+                <div class="col-md-3">
+                    <input type="text" class="form-control form-control-sm" placeholder="Search name or roll..." data-table-search="studentsTable">
                 </div>
                 <div class="col-md-2">
-                    <input type="text" class="form-control form-control-sm" placeholder="Search name/roll..." data-table-search="studentsTable">
-                </div>
-                <div class="col-md-2 d-flex gap-1">
-                    <button type="submit" class="btn btn-primary-brand btn-sm flex-grow-1">Filter</button>
-                    <a th:href="@{${bp + '/students'}}" class="btn btn-light border btn-sm">Reset</a>
+                    <button type="submit" class="btn btn-primary-brand btn-sm w-100">Filter</button>
                 </div>
             </form>
 
@@ -59,8 +50,8 @@
                                 <th>10th / 12th</th>
                                 <th>CGPA / Backlogs</th>
                                 <th>Placement</th>
-                                <th>Approval Status</th>
-                                <th>Actions</th>
+                                <th>Verification</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -80,26 +71,17 @@
                                 </td>
                                 <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(s.placementStatus.name())}" th:text="${s.placementStatus}">UNPLACED</span></td>
                                 <td>
-                                    <span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(s.approvalStatus.name())}" th:text="${s.approvalStatus}">PENDING</span>
+                                    <span th:if="${s.verified}" class="status-pill pill-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>
+                                    <span th:if="${!s.verified}" class="status-pill pill-pending">Pending</span>
                                 </td>
                                 <td>
-                                    <div class="d-flex gap-1 flex-wrap">
-                                        <form th:if="${s.approvalStatus.name() != 'APPROVED'}" th:action="@{${bp + '/students/' + s.id + '/approval'}}" method="post" class="m-0">
-                                            <input type="hidden" name="approvalStatus" value="APPROVED">
-                                            <button type="submit" class="btn btn-emerald btn-sm py-0 px-2">Approve</button>
-                                        </form>
-                                        <form th:if="${s.approvalStatus.name() != 'REJECTED'}" th:action="@{${bp + '/students/' + s.id + '/approval'}}" method="post" class="m-0" data-confirm="Reject this student registration?">
-                                            <input type="hidden" name="approvalStatus" value="REJECTED">
-                                            <button type="submit" class="btn btn-outline-warning text-dark btn-sm py-0 px-2">Reject</button>
-                                        </form>
-                                        <form th:if="${userRole == 'ADMIN'}" th:action="@{'/admin/students/' + ${s.id} + '/delete'}" method="post" class="m-0" data-confirm="Permanently delete this student account and all related applications?">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete student"><i class="bi bi-trash"></i></button>
-                                        </form>
-                                    </div>
+                                    <form th:action="@{'/officer/students/' + ${s.id} + '/verify'}" method="post" class="m-0">
+                                        <input type="hidden" name="verified" th:value="${!s.verified}">
+                                        <button type="submit" class="btn btn-sm py-0 px-2"
+                                                th:classappend="${s.verified} ? 'btn-outline-secondary' : 'btn-emerald'"
+                                                th:text="${s.verified} ? 'Revoke' : 'Verify'">Verify</button>
+                                    </form>
                                 </td>
-                            </tr>
-                            <tr th:if="${#lists.isEmpty(students)}">
-                                <td colspan="7" class="text-center text-muted py-4">No student records match your filters.</td>
                             </tr>
                         </tbody>
                     </table>

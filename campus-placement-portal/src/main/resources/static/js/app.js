@@ -32,74 +32,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5500);
     });
 
-    // 3. Confirmation dialog modal for destructive forms
-    let pendingConfirmForm = null;
-    const confirmModalEl = document.getElementById('confirmActionModal');
-    const confirmMessageEl = document.getElementById('confirmActionMessage');
-    const confirmBtnEl = document.getElementById('confirmActionBtn');
-    const confirmModal = (confirmModalEl && typeof bootstrap !== 'undefined' && bootstrap.Modal)
-        ? new bootstrap.Modal(confirmModalEl)
-        : null;
-
-    if (confirmBtnEl && confirmModal) {
-        confirmBtnEl.addEventListener('click', () => {
-            if (pendingConfirmForm) {
-                const formToSubmit = pendingConfirmForm;
-                pendingConfirmForm = null;
-                formToSubmit.setAttribute('data-confirmed', 'true');
-                confirmModal.hide();
-                formToSubmit.submit();
-            }
-        });
-    }
-
+    // 3. Confirm delete forms
     document.querySelectorAll('form[data-confirm]').forEach(form => {
         form.addEventListener('submit', e => {
-            if (form.getAttribute('data-confirmed') === 'true') return;
             const msg = form.getAttribute('data-confirm') || 'Are you sure you want to proceed?';
-            if (confirmModal && confirmMessageEl) {
-                e.preventDefault();
-                pendingConfirmForm = form;
-                confirmMessageEl.textContent = msg;
-                confirmModal.show();
-            } else if (!window.confirm(msg)) {
+            if (!window.confirm(msg)) {
                 e.preventDefault();
             }
-        });
-    });
-
-    // 3b. Client-side sortable columns for all data tables
-    document.querySelectorAll('table.table-portal').forEach(table => {
-        const headers = table.querySelectorAll('thead th');
-        headers.forEach((th, colIdx) => {
-            const label = th.textContent.trim().toLowerCase();
-            if (!label || label.includes('action') || label.includes('update') || label.includes('result') && label.includes('quick')) {
-                return;
-            }
-            th.classList.add('sortable-col');
-            th.title = 'Click to sort';
-            th.addEventListener('click', () => {
-                const tbody = table.querySelector('tbody');
-                if (!tbody) return;
-                const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => r.children.length > 1);
-                if (rows.length < 2) return;
-
-                const asc = th.getAttribute('data-sort-dir') !== 'asc';
-                headers.forEach(h => h.removeAttribute('data-sort-dir'));
-                th.setAttribute('data-sort-dir', asc ? 'asc' : 'desc');
-
-                rows.sort((a, b) => {
-                    const aText = (a.children[colIdx]?.textContent || '').trim();
-                    const bText = (b.children[colIdx]?.textContent || '').trim();
-                    const aNum = parseFloat(aText.replace(/[^0-9.\-]/g, ''));
-                    const bNum = parseFloat(bText.replace(/[^0-9.\-]/g, ''));
-                    const bothNumeric = !isNaN(aNum) && !isNaN(bNum) && /^[0-9.\-+\s%LPA]+$/i.test(aText) && /^[0-9.\-+\s%LPA]+$/i.test(bText);
-                    const cmp = bothNumeric ? (aNum - bNum) : aText.localeCompare(bText, undefined, { numeric: true, sensitivity: 'base' });
-                    return asc ? cmp : -cmp;
-                });
-
-                rows.forEach(r => tbody.appendChild(r));
-            });
         });
     });
 

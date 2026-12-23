@@ -9,80 +9,134 @@ set "JAR=target\campus-placement-portal-1.0.0.jar"
 set "PID_FILE=server.pid"
 set "LOG_DIR=logs"
 set "LOG_FILE=%LOG_DIR%\server.log"
+set "ERR_FILE=%LOG_DIR%\server-err.log"
 
 echo ============================================================================
 echo   UNIPLACE - CAMPUS PLACEMENT MANAGEMENT PORTAL
-echo   Local Offline Server Launcher
+echo   Local Server Launcher (%URL%)
 echo ============================================================================
 echo.
 
-:: Check if already running on port 8080
-powershell -NoProfile -Command "try { $c = New-Object Net.Sockets.TcpClient('127.0.0.1', %PORT%); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
+:: 1. Check if already running and healthy on port 8080
+curl.exe -fsS --max-time 2 "%URL%/api/public/summary" >nul 2>&1
 if not errorlevel 1 (
-    echo [INFO] Portal is already running on %URL%
+    echo [OK] Campus Placement Management Portal is already running at %URL%
     echo [INFO] Opening default browser...
     start "" "%URL%"
     exit /b 0
 )
 
-:: Check Java
+:: 2. Check Java availability
+echo [1/5] Checking Java installation...
 where java >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] Java 21 is not installed or not in PATH.
-    echo Please run setup.bat or install Eclipse Temurin JDK 21.
+    echo   [ERROR] Java is not installed or not in PATH.
+    echo   Please install Java 21 LTS ^(Eclipse Temurin JDK 21^) and restart.
+    echo.
     pause
     exit /b 1
 )
+for /f "tokens=*" %%i in ('java -version 2^>^&1 ^| findstr /i "version"') do echo   [OK] %%i
 
-:: Best-effort check for MySQL80 service
+:: 3. Check MySQL availability and local DB configuration
+echo [2/5] Checking MySQL database availability...
 sc query MySQL80 >nul 2>&1
 if not errorlevel 1 (
     sc query MySQL80 | findstr /i "RUNNING" >nul 2>&1
     if errorlevel 1 (
-        echo [INFO] Attempting to start MySQL80 service...
+        echo   [INFO] Attempting to start MySQL80 service...
         net start MySQL80 >nul 2>&1
     )
 )
+netstat -ano | findstr ":3306 " | findstr "LISTENING" >nul 2>&1
+if errorlevel 1 (
+    echo   [ERROR] MySQL is NOT listening on localhost:3306.
+    echo   Start MySQL80 in Windows Services ^(services.msc^) and try again.
+    echo.
+    pause
+    exit /b 1
+)
+echo   [OK] MySQL is running on localhost:3306.
 
-:: Ensure log & upload directories exist
-if not exist "%LOG_DIR%" mkdir "%LOG_DIR%"
-if not exist "uploads\resumes" mkdir "uploads\resumes"
-
-:: Choose standalone JAR (preferred for offline PC transfer) or Maven fallback
-if exist "%JAR%" (
-    echo [INFO] Starting standalone server from %JAR% ...
-    powershell -NoProfile -Command ^
-        "$p = Start-Process -FilePath 'java' -ArgumentList '-jar','%JAR%' -WorkingDirectory '%CD%' -RedirectStandardOutput '%LOG_FILE%' -RedirectStandardError '%LOG_DIR%\server-err.log' -WindowStyle Minimized -PassThru; Set-Content -Path '%PID_FILE%' -Value $p.Id"
-) else (
-    set "MVN_CMD="
-    where mvn >nul 2>&1
-    if not errorlevel 1 (
-        set "MVN_CMD=mvn"
+if not exist "application-local.properties" (
+    if not defined DB_PASSWORD (
+        echo   [WARN] application-local.properties not found and DB_PASSWORD is not set.
+        echo   Run setup.bat once to save your local MySQL credentials securely.
     ) else (
-        for /r "%USERPROFILE%\.m2\wrapper\dists" %%f in (mvn.cmd) do (
-            if not defined MVN_CMD set "MVN_CMD=%%f"
-        )
+        echo   [OK] Using DB_PASSWORD from environment.
     )
+) else (
+    echo   [OK] Found local database configuration: application-local.properties
+)
+
+:: 4. Build with Maven if JAR does not exist
+echo [3/5] Checking Maven build and executable JAR...
+set "MVN_CMD="
+where mvn >nul 2>&1
+if not errorlevel 1 (
+    set "MVN_CMD=mvn"
+) else (
+    for /r "%USERPROFILE%\.m2\wrapper\dists" %%f in (mvn.cmd) do (
+        if not defined MVN_CMD set "MVN_CMD=%%f"
+    )
+)
+
+if not exist "%JAR%" (
     if not defined MVN_CMD (
-        echo [ERROR] Neither %JAR% nor Maven was found.
-        echo Please run setup.bat first to build the application.
+        echo   [ERROR] Neither %JAR% nor Maven was found.
+        echo   Please install Apache Maven or run setup.bat.
+        echo.
         pause
         exit /b 1
     )
-    echo [INFO] Starting server via Maven ^("!MVN_CMD!"^) ...
-    powershell -NoProfile -Command ^
-        "$p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','\"!MVN_CMD!\" spring-boot:run -o' -WorkingDirectory '%CD%' -RedirectStandardOutput '%LOG_FILE%' -RedirectStandardError '%LOG_DIR%\server-err.log' -WindowStyle Minimized -PassThru; Set-Content -Path '%PID_FILE%' -Value $p.Id"
+    echo   [INFO] Building application with Maven...
+    call "!MVN_CMD!" package -DskipTests -o -B
+    if errorlevel 1 (
+        echo   [INFO] Offline build failed, retrying with online dependency resolution...
+        call "!MVN_CMD!" package -DskipTests -B
+        if errorlevel 1 (
+            echo   [ERROR] Maven build failed. Please inspect errors above.
+            echo.
+            pause
+            exit /b 1
+        )
+    )
+    echo   [OK] Build succeeded: %JAR%
+) else (
+    echo   [OK] Standalone JAR ready: %JAR%
 )
 
-echo [INFO] Waiting for server to initialize at %URL% ...
+:: 5. Ensure port 8080 is free, then start Spring Boot
+echo [4/5] Starting Spring Boot server on %URL% ...
+netstat -ano | findstr ":%PORT% " | findstr "LISTENING" >nul 2>&1
+if not errorlevel 1 (
+    echo   [ERROR] Port %PORT% is already in use by another process that is not responding.
+    echo   Run STOP.bat to clear any old server instance, then run START.bat again.
+    echo.
+    pause
+    exit /b 1
+)
+
+if not exist "%LOG_DIR%" mkdir "%LOG_DIR%"
+if not exist "uploads\resumes" mkdir "uploads\resumes"
+del /q "%LOG_FILE%" "%ERR_FILE%" "%PID_FILE%" >nul 2>&1
+
+start "UniPlace Server" /min cmd /c "java -jar %JAR% > %LOG_FILE% 2> %ERR_FILE%"
+
+:: 6. Wait until application actually responds HTTP 200 on both API and Home page
+echo [5/5] Waiting for server readiness ^(max 60 seconds^)...
 set "READY=0"
-for /l %%t in (1,1,45) do (
+for /l %%t in (1,1,60) do (
     if "!READY!"=="0" (
-        powershell -NoProfile -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 -Uri '%URL%/api/public/summary'; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+        curl.exe -fsS --max-time 2 "%URL%/api/public/summary" >nul 2>&1
         if not errorlevel 1 (
-            set "READY=1"
-        ) else (
-            timeout /t 1 /nobreak >nul
+            curl.exe -fsS --max-time 2 "%URL%/" >nul 2>&1
+            if not errorlevel 1 (
+                set "READY=1"
+            )
+        )
+        if "!READY!"=="0" (
+            ping -n 2 127.0.0.1 >nul
             <nul set /p=.
         )
     )
@@ -90,9 +144,12 @@ for /l %%t in (1,1,45) do (
 echo.
 
 if "!READY!"=="1" (
+    for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":%PORT% " ^| findstr "LISTENING"') do (
+        echo %%p>"%PID_FILE%"
+    )
     echo.
     echo ============================================================================
-    echo   [SUCCESS] UniPlace is now running!
+    echo   [SUCCESS] UniPlace is running and verified!
     echo   URL: %URL%
     echo.
     echo   Demo Login Accounts:
@@ -108,17 +165,19 @@ if "!READY!"=="1" (
     exit /b 0
 ) else (
     echo.
-    echo [ERROR] Server did not become ready within 45 seconds.
-    echo This is usually caused by MySQL being stopped or an incorrect MySQL password.
-    echo Run setup.bat to configure your MySQL password, or inspect %LOG_FILE%
+    echo [ERROR] Server did not become ready at %URL% within 60 seconds.
+    echo Common causes:
+    echo   - Wrong MySQL password ^(run setup.bat to configure application-local.properties^)
+    echo   - Port %PORT% already occupied ^(run STOP.bat first^)
+    echo   - Missing database privileges or MySQL service stopped
     echo.
     if exist "%LOG_FILE%" (
-        echo --- Last 20 lines of %LOG_FILE% ---
-        powershell -NoProfile -Command "Get-Content '%LOG_FILE%' -Tail 20"
+        echo --- Last 25 lines of %LOG_FILE% ---
+        powershell -NoProfile -Command "Get-Content '%LOG_FILE%' -Tail 25"
     )
-    if exist "%LOG_DIR%\server-err.log" (
-        echo --- Last 10 lines of %LOG_DIR%\server-err.log ---
-        powershell -NoProfile -Command "Get-Content '%LOG_DIR%\server-err.log' -Tail 10"
+    if exist "%ERR_FILE%" (
+        echo --- Last 10 lines of %ERR_FILE% ---
+        powershell -NoProfile -Command "Get-Content '%ERR_FILE%' -Tail 10"
     )
     echo.
     pause

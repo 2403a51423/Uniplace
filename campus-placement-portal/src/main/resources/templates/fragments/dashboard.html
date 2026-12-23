@@ -109,25 +109,6 @@
         <a class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}">
             <i class="bi bi-grid-1x2-fill"></i> Dashboard
         </a>
-        <a class="sidebar-link" th:classappend="${activeMenu == 'students'} ? 'active'" th:href="@{/admin/students}">
-            <i class="bi bi-mortarboard-fill"></i> Students &amp; Approvals
-        </a>
-        <a class="sidebar-link" th:classappend="${activeMenu == 'companies'} ? 'active'" th:href="@{/admin/companies}">
-            <i class="bi bi-building-fill"></i> Companies
-        </a>
-        <a class="sidebar-link" th:classappend="${activeMenu == 'drives'} ? 'active'" th:href="@{/admin/drives}">
-            <i class="bi bi-briefcase-fill"></i> Drives &amp; Eligibility
-        </a>
-        <a class="sidebar-link" th:classappend="${activeMenu == 'applications'} ? 'active'" th:href="@{/admin/applications}">
-            <i class="bi bi-list-check"></i> Applications
-        </a>
-        <a class="sidebar-link" th:classappend="${activeMenu == 'interviews'} ? 'active'" th:href="@{/admin/interviews}">
-            <i class="bi bi-calendar-check-fill"></i> Interviews
-        </a>
-        <a class="sidebar-link" th:classappend="${activeMenu == 'results'} ? 'active'" th:href="@{/admin/results}">
-            <i class="bi bi-award-fill"></i> Placement Results
-        </a>
-        <div class="sidebar-section-label mt-3">Accounts &amp; Setup</div>
         <a class="sidebar-link" th:classappend="${activeMenu == 'users'} ? 'active'" th:href="@{/admin/users}">
             <i class="bi bi-people-fill"></i> Manage Users
         </a>
@@ -138,11 +119,11 @@
             <i class="bi bi-person-badge-fill"></i> Placement Officers
         </a>
         <a class="sidebar-link" th:classappend="${activeMenu == 'departments'} ? 'active'" th:href="@{/admin/departments}">
-            <i class="bi bi-diagram-3-fill"></i> Departments
+            <i class="bi bi-diagram-3-fill"></i> Departments &amp; Courses
         </a>
         <div class="sidebar-section-label mt-3">Oversight</div>
         <a class="sidebar-link" th:classappend="${activeMenu == 'activities'} ? 'active'" th:href="@{/admin/activities}">
-            <i class="bi bi-activity"></i> Recent Activity
+            <i class="bi bi-activity"></i> Placement Activity
         </a>
         <a class="sidebar-link" th:classappend="${activeMenu == 'notifications'} ? 'active'" th:href="@{/admin/notifications}">
             <i class="bi bi-bell-fill"></i> Notifications

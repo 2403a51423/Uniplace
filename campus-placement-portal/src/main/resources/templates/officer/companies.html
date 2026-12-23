@@ -9,13 +9,12 @@
     <div class="dashboard-main">
         <header th:replace="~{fragments/dashboard :: topbar('Recruiting Companies Management')}"></header>
 
-        <main class="dashboard-content" th:with="bp=${basePath != null ? basePath : '/officer'}">
+        <main class="dashboard-content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
 
             <div class="portal-card p-4 mb-4">
-                <h5 class="fw-bold mb-3" th:text="${editing != null} ? 'Edit Company Details' : 'Add New Company'">Add New Company</h5>
-                <form th:action="@{${bp + '/companies'}}" th:object="${companyForm}" method="post" class="row g-3">
-                    <input type="hidden" th:field="*{id}">
+                <h5 class="fw-bold mb-3">Add New Company</h5>
+                <form th:action="@{/officer/companies}" th:object="${companyForm}" method="post" class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold">Company Name *</label>
                         <input type="text" th:field="*{name}" class="form-control form-control-sm" required>
@@ -44,9 +43,8 @@
                         <label class="form-label small fw-semibold">Description</label>
                         <textarea th:field="*{description}" rows="2" class="form-control form-control-sm"></textarea>
                     </div>
-                    <div class="col-12 d-flex gap-2">
+                    <div class="col-12">
                         <button type="submit" class="btn btn-primary-brand btn-sm px-4"><i class="bi bi-plus-circle me-1"></i>Save Company</button>
-                        <a th:if="${editing != null}" th:href="@{${bp + '/companies'}}" class="btn btn-light border btn-sm">Cancel</a>
                     </div>
                 </form>
             </div>
@@ -68,12 +66,9 @@
                                     <div class="text-muted" th:text="${c.hrPhone}"></div>
                                 </td>
                                 <td>
-                                    <div class="d-flex gap-1">
-                                        <a th:href="@{${bp + '/companies/' + c.id + '/edit'}}" class="btn btn-outline-primary btn-sm py-0 px-2">Edit</a>
-                                        <form th:action="@{${bp + '/companies/' + c.id + '/delete'}}" method="post" data-confirm="Delete this company and all its drives?" class="m-0">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Delete</button>
-                                        </form>
-                                    </div>
+                                    <form th:action="@{'/officer/companies/' + ${c.id} + '/delete'}" method="post" data-confirm="Delete this company and all its drives?" class="m-0">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Delete</button>
+                                    </form>
                                 </td>
                             </tr>
                         </tbody>

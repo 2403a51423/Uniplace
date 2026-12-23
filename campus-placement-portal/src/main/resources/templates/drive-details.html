@@ -140,12 +140,7 @@
                     </div>
 
                     <!-- Apply Form -->
-                    <div th:if="${existingApplication == null and eligibility.eligible and drive.acceptingApplications and currentStudent.approvalStatus.name() != 'APPROVED'}"
-                         class="alert alert-warning small mb-0 text-center">
-                        <i class="bi bi-hourglass-split me-1"></i>
-                        Your registration is <strong th:text="${currentStudent.approvalStatus}">PENDING</strong>. You can apply once approved by the Admin.
-                    </div>
-                    <form th:if="${existingApplication == null and eligibility.eligible and drive.acceptingApplications and currentStudent.approvalStatus.name() == 'APPROVED'}"
+                    <form th:if="${existingApplication == null and eligibility.eligible and drive.acceptingApplications}"
                           th:action="@{'/student/drives/' + ${drive.id} + '/apply'}" method="post">
                         <div class="mb-3">
                             <label class="form-label small fw-semibold">Cover Note (Optional)</label>

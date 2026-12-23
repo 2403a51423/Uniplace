@@ -9,12 +9,12 @@
     <div class="dashboard-main">
         <header th:replace="~{fragments/dashboard :: topbar('Aptitude Tests & Interview Scheduling')}"></header>
 
-        <main class="dashboard-content" th:with="bp=${basePath != null ? basePath : '/officer'}">
+        <main class="dashboard-content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
 
             <div class="portal-card p-4 mb-4">
                 <h5 class="fw-bold mb-3">Schedule Aptitude Test or Interview</h5>
-                <form th:action="@{${bp + '/interviews'}}" method="post" class="row g-3">
+                <form th:action="@{/officer/interviews}" method="post" class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold">Application *</label>
                         <select name="applicationId" class="form-select form-select-sm" required>
@@ -75,7 +75,7 @@
                                 <td class="small" th:text="${i.venueOrLink}">Venue</td>
                                 <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(i.result.name())}" th:text="${i.result}">PENDING</span></td>
                                 <td>
-                                    <form th:action="@{${bp + '/interviews/' + i.id + '/result'}}" method="post" class="d-flex gap-1">
+                                    <form th:action="@{'/officer/interviews/' + ${i.id} + '/result'}" method="post" class="d-flex gap-1">
                                         <select name="result" class="form-select form-select-sm" style="width: 105px;">
                                             <option th:each="r : ${interviewResults}" th:value="${r}" th:text="${r}" th:selected="${r == i.result}"></option>
                                         </select>

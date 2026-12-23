@@ -137,28 +137,8 @@
     </div>
 </footer>
 
-<!-- Scripts Fragment + Reusable Confirmation Modal (100% Offline Local Assets) -->
+<!-- Scripts Fragment -->
 <div th:fragment="scripts">
-    <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
-                        <i class="bi bi-exclamation-triangle-fill text-warning fs-4"></i>
-                        Confirm Action
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body py-3">
-                    <p id="confirmActionMessage" class="mb-0 text-secondary">Are you sure you want to continue?</p>
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light border btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" id="confirmActionBtn" class="btn btn-danger btn-sm px-4 fw-semibold">Confirm</button>
-                </div>
-            </div>
-        </div>
-    </div>
     <script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/vendor/chartjs/chart.umd.min.js}"></script>
     <script th:src="@{/js/app.js}"></script>

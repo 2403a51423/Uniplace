@@ -94,10 +94,26 @@ class CampusPlacementApplicationTests {
 
     @Test
     void protectedDashboardsRedirectAnonymousUsers() throws Exception {
-        mockMvc.perform(get("/student/dashboard")).andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/recruiter/dashboard")).andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/officer/dashboard")).andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/admin/dashboard")).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("WWW-Authenticate"));
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("WWW-Authenticate"));
+        for (String path : new String[]{"/dashboard", "/student/dashboard", "/recruiter/dashboard", "/officer/dashboard", "/admin/dashboard"}) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(header().doesNotExist("WWW-Authenticate"))
+                    .andExpect(redirectedUrl("http://localhost/login"));
+        }
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void dashboardRouteRedirectsToRoleDashboard() throws Exception {
+        mockMvc.perform(get("/dashboard"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/dashboard"));
     }
 
     @Test

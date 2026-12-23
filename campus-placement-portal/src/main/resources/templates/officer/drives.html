@@ -9,12 +9,12 @@
     <div class="dashboard-main">
         <header th:replace="~{fragments/dashboard :: topbar('Create & Manage Placement Drives')}"></header>
 
-        <main class="dashboard-content" th:with="bp=${basePath != null ? basePath : '/officer'}">
+        <main class="dashboard-content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
 
             <div class="portal-card p-4 mb-4">
                 <h5 class="fw-bold mb-3" th:text="${editing != null} ? 'Edit Placement Drive' : 'Schedule New Placement Drive'">Schedule New Placement Drive</h5>
-                <form th:action="@{${bp + '/drives'}}" th:object="${driveForm}" method="post" class="row g-3">
+                <form th:action="@{/officer/drives}" th:object="${driveForm}" method="post" class="row g-3">
                     <input type="hidden" th:field="*{id}">
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold">Company *</label>
@@ -96,7 +96,7 @@
 
                     <div class="col-12 d-flex gap-2">
                         <button type="submit" class="btn btn-primary-brand btn-sm px-4"><i class="bi bi-save me-1"></i>Save Drive</button>
-                        <a th:if="${editing != null}" th:href="@{${bp + '/drives'}}" class="btn btn-light border btn-sm">Cancel</a>
+                        <a th:if="${editing != null}" th:href="@{/officer/drives}" class="btn btn-light border btn-sm">Cancel</a>
                     </div>
                 </form>
             </div>
@@ -123,9 +123,9 @@
                                 <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(d.status.name())}" th:text="${d.status}">OPEN</span></td>
                                 <td>
                                     <div class="d-flex gap-1">
-                                        <a th:href="@{${bp + '/drives/' + d.id + '/eligibility'}}" class="btn btn-outline-success btn-sm py-0 px-2">Eligible List</a>
-                                        <a th:href="@{${bp + '/drives/' + d.id + '/edit'}}" class="btn btn-outline-primary btn-sm py-0 px-2">Edit</a>
-                                        <form th:action="@{${bp + '/drives/' + d.id + '/delete'}}" method="post" data-confirm="Delete this drive?" class="m-0">
+                                        <a th:href="@{'/officer/drives/' + ${d.id} + '/eligibility'}" class="btn btn-outline-success btn-sm py-0 px-2">Eligible List</a>
+                                        <a th:href="@{'/officer/drives/' + ${d.id} + '/edit'}" class="btn btn-outline-primary btn-sm py-0 px-2">Edit</a>
+                                        <form th:action="@{'/officer/drives/' + ${d.id} + '/delete'}" method="post" data-confirm="Delete this drive?" class="m-0">
                                             <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </div>

@@ -21,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 import java.io.IOException;
@@ -77,6 +78,7 @@ public class SecurityConfig {
                 .requestMatchers("/resumes/**", "/notifications/**", "/reports/**", "/api/**").authenticated()
                 .anyRequest().authenticated()
             )
+            .httpBasic(httpBasic -> httpBasic.disable())
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/perform-login")
@@ -95,9 +97,11 @@ public class SecurityConfig {
             )
             .sessionManagement(session -> session
                 .sessionFixation().migrateSession()
-                .invalidSessionUrl("/login?expired=true")
+                .maximumSessions(5)
+                .expiredUrl("/login?expired=true")
             )
             .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login"))
                 .accessDeniedPage("/access-denied")
             );
 
