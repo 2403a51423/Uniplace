@@ -9,7 +9,7 @@
     <div class="dashboard-main">
         <header th:replace="~{fragments/dashboard :: topbar('Monitor Student Applications & Shortlisting')}"></header>
 
-        <main class="dashboard-content">
+        <main class="dashboard-content" th:with="bp=${basePath != null ? basePath : '/officer'}">
             <div th:replace="~{fragments/layout :: alerts}"></div>
 
             <form method="get" class="portal-card p-3 mb-4 d-flex flex-wrap gap-2 align-items-center">
@@ -46,7 +46,7 @@
                                 </td>
                                 <td><span class="status-pill" th:classappend="'pill-' + ${#strings.toLowerCase(a.status.name())}" th:text="${#strings.replace(a.status.name(), '_', ' ')}">APPLIED</span></td>
                                 <td>
-                                    <form th:action="@{'/officer/applications/' + ${a.id} + '/status'}" method="post" class="d-flex gap-1">
+                                    <form th:action="@{${bp + '/applications/' + a.id + '/status'}}" method="post" class="d-flex gap-1">
                                         <select name="status" class="form-select form-select-sm" style="width: 145px;">
                                             <option th:each="st : ${statuses}" th:value="${st}" th:text="${#strings.replace(st.name(), '_', ' ')}" th:selected="${st == a.status}"></option>
                                         </select>

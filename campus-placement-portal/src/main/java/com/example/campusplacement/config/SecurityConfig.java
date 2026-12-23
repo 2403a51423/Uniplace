@@ -57,8 +57,8 @@ public class SecurityConfig {
         http
             .authenticationProvider(authenticationProvider())
             .authorizeHttpRequests(auth -> auth
-                // Static resources
-                .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                // Static resources (including locally bundled offline vendor libs)
+                .requestMatchers("/css/**", "/js/**", "/images/**", "/vendor/**", "/webjars/**", "/favicon.ico").permitAll()
                 // Public pages
                 .requestMatchers(
                     "/", "/about", "/contact", "/drives", "/drives/**",
@@ -92,6 +92,10 @@ public class SecurityConfig {
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll()
+            )
+            .sessionManagement(session -> session
+                .sessionFixation().migrateSession()
+                .invalidSessionUrl("/login?expired=true")
             )
             .exceptionHandling(ex -> ex
                 .accessDeniedPage("/access-denied")

@@ -1,0 +1,15 @@
+# Local secrets & runtime files
+application-local.properties
+server.pid
+logs/
+error.txt
+
+# Build output (keep target/*.jar if distributing offline bundle!)
+# target/
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

@@ -23,6 +23,8 @@ public class SharedController {
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
+    private final RecruiterRepository recruiterRepository;
+    private final ApplicationRepository applicationRepository;
     private final ResumeService resumeService;
     private final NotificationService notificationService;
     private final AnalyticsService analyticsService;
@@ -33,6 +35,8 @@ public class SharedController {
 
     public SharedController(UserRepository userRepository,
                             StudentRepository studentRepository,
+                            RecruiterRepository recruiterRepository,
+                            ApplicationRepository applicationRepository,
                             ResumeService resumeService,
                             NotificationService notificationService,
                             AnalyticsService analyticsService,
@@ -42,6 +46,8 @@ public class SharedController {
                             PlacementDriveRepository driveRepository) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
+        this.recruiterRepository = recruiterRepository;
+        this.applicationRepository = applicationRepository;
         this.resumeService = resumeService;
         this.notificationService = notificationService;
         this.analyticsService = analyticsService;
@@ -67,12 +73,23 @@ public class SharedController {
         Resume resume = resumeService.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Resume not found."));
 
-        // Students can only access their own resume; Officer, Admin, and Recruiter can review candidate resumes
+        // Students can only access their own resume; Recruiters can access resumes of applicants to their company;
+        // Placement Officers and Admins can review all resumes.
         if (currentUser.getRole() == Role.STUDENT) {
             Student student = studentRepository.findByUser(currentUser)
                     .orElseThrow(() -> new SecurityException("Student profile not found."));
             if (!resume.getStudent().getId().equals(student.getId())) {
                 throw new SecurityException("You are not authorized to access another student's resume.");
+            }
+        } else if (currentUser.getRole() == Role.RECRUITER) {
+            Recruiter recruiter = recruiterRepository.findByUser(currentUser)
+                    .orElseThrow(() -> new SecurityException("Recruiter profile not found."));
+            Long companyId = recruiter.getCompany().getId();
+            boolean appliedToCompany = applicationRepository.findByStudentIdOrderByAppliedAtDesc(resume.getStudent().getId())
+                    .stream()
+                    .anyMatch(a -> a.getDrive().getCompany().getId().equals(companyId));
+            if (!appliedToCompany) {
+                throw new SecurityException("You can only access resumes of candidates who applied to your company.");
             }
         }
 

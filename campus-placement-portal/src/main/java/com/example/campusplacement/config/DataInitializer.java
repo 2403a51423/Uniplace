@@ -367,6 +367,7 @@ public class DataInitializer implements CommandLineRunner {
         s.setActiveBacklogs(backlogs);
         s.setSkills(skills);
         s.setVerified(verified);
+        s.setApprovalStatus(verified ? ApprovalStatus.APPROVED : ApprovalStatus.PENDING);
         s.setPlacementStatus(status);
         s.setAddress("University Campus Hostel, Academic City");
         return studentRepository.save(s);

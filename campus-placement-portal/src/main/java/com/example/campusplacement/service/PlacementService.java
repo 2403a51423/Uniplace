@@ -104,6 +104,7 @@ public class PlacementService {
         student.setCgpa(dto.getCgpa());
         student.setActiveBacklogs(dto.getActiveBacklogs() != null ? dto.getActiveBacklogs() : 0);
         student.setVerified(false);
+        student.setApprovalStatus(ApprovalStatus.PENDING);
         student.setPlacementStatus(PlacementStatus.UNPLACED);
 
         student = studentRepository.save(student);
@@ -111,14 +112,21 @@ public class PlacementService {
         notificationService.notifyUser(
                 user,
                 "Welcome to Campus Placement Portal!",
-                "Your student account has been created. Please complete your academic profile and upload your PDF resume. A placement officer will verify your profile shortly.",
+                "Your student account has been created and is pending Admin approval. Please complete your academic profile and upload your PDF resume in the meantime.",
                 NotificationType.SYSTEM,
                 null
         );
         notificationService.notifyRole(
                 Role.OFFICER,
                 "New Student Registered",
-                student.getUser().getFullName() + " (" + student.getRollNumber() + ", " + dept.getCode() + ") registered and is awaiting profile verification.",
+                student.getUser().getFullName() + " (" + student.getRollNumber() + ", " + dept.getCode() + ") registered and is awaiting profile approval.",
+                NotificationType.SYSTEM,
+                null
+        );
+        notificationService.notifyRole(
+                Role.ADMIN,
+                "New Student Pending Approval",
+                student.getUser().getFullName() + " (" + student.getRollNumber() + ", " + dept.getCode() + ") registered and requires approval.",
                 NotificationType.SYSTEM,
                 null
         );
@@ -376,6 +384,12 @@ public class PlacementService {
         if (!drive.isAcceptingApplications()) {
             throw new IllegalStateException("This placement drive is closed for applications.");
         }
+        if (student.getApprovalStatus() == ApprovalStatus.REJECTED) {
+            throw new IllegalStateException("Your student registration was rejected. Please contact the Placement Cell.");
+        }
+        if (student.getApprovalStatus() == ApprovalStatus.PENDING) {
+            throw new IllegalStateException("Your student registration is pending Admin approval. You can apply once approved.");
+        }
         if (applicationRepository.existsByDriveIdAndStudentId(driveId, student.getId())) {
             throw new IllegalStateException("You have already applied for this placement drive.");
         }
@@ -568,19 +582,44 @@ public class PlacementService {
 
     @Transactional
     public void verifyStudent(Long studentId, boolean verified) {
+        updateStudentApproval(studentId, verified ? ApprovalStatus.APPROVED : ApprovalStatus.PENDING);
+    }
+
+    @Transactional
+    public void updateStudentApproval(Long studentId, ApprovalStatus status) {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new IllegalArgumentException("Student not found."));
-        student.setVerified(verified);
+        student.setApprovalStatus(status);
+        student.setVerified(status == ApprovalStatus.APPROVED);
         studentRepository.save(student);
 
-        notificationService.notifyUser(
-                student.getUser(),
-                verified ? "Profile Verified" : "Profile Verification Revoked",
-                verified
-                        ? "Congratulations! Your academic profile has been verified by the Placement Cell."
-                        : "Your profile verification status was reset. Please contact the Placement Cell to update your records.",
-                NotificationType.SYSTEM,
-                null
-        );
+        String title;
+        String message;
+        switch (status) {
+            case APPROVED -> {
+                title = "Registration Approved & Profile Verified";
+                message = "Congratulations! Your student account and academic profile have been approved. You can now apply for eligible placement drives.";
+            }
+            case REJECTED -> {
+                title = "Registration Rejected";
+                message = "Your student registration was rejected by the Placement Cell. Please update your academic details or contact the administrator.";
+            }
+            default -> {
+                title = "Profile Status Set to Pending";
+                message = "Your profile verification status was reset to Pending. Please contact the Placement Cell for details.";
+            }
+        }
+        notificationService.notifyUser(student.getUser(), title, message, NotificationType.SYSTEM, null);
+    }
+
+    @Transactional
+    public void deleteStudent(Long studentId) {
+        Student student = studentRepository.findById(studentId)
+                .orElseThrow(() -> new IllegalArgumentException("Student not found."));
+        User user = student.getUser();
+        studentRepository.delete(student);
+        if (user != null) {
+            userRepository.delete(user);
+        }
     }
 }

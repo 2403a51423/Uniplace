@@ -64,6 +64,10 @@ public class Student {
     private boolean verified = false;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status", nullable = false, length = 20)
+    private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "placement_status", nullable = false, length = 20)
     private PlacementStatus placementStatus = PlacementStatus.UNPLACED;
 
@@ -137,6 +141,9 @@ public class Student {
 
     public boolean isVerified() { return verified; }
     public void setVerified(boolean verified) { this.verified = verified; }
+
+    public ApprovalStatus getApprovalStatus() { return approvalStatus; }
+    public void setApprovalStatus(ApprovalStatus approvalStatus) { this.approvalStatus = approvalStatus; }
 
     public PlacementStatus getPlacementStatus() { return placementStatus; }
     public void setPlacementStatus(PlacementStatus placementStatus) { this.placementStatus = placementStatus; }

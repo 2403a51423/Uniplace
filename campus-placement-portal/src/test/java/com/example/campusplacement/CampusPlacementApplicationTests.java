@@ -2,22 +2,28 @@ package com.example.campusplacement;
 
 import com.example.campusplacement.dto.AnalyticsSummaryDTO;
 import com.example.campusplacement.dto.EligibilityCheckResultDTO;
+import com.example.campusplacement.entity.ApprovalStatus;
 import com.example.campusplacement.entity.PlacementDrive;
 import com.example.campusplacement.entity.Student;
 import com.example.campusplacement.repository.PlacementDriveRepository;
 import com.example.campusplacement.repository.StudentRepository;
 import com.example.campusplacement.service.AnalyticsService;
 import com.example.campusplacement.service.EligibilityService;
+import com.example.campusplacement.service.PlacementService;
+import com.example.campusplacement.service.ResumeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -39,6 +45,12 @@ class CampusPlacementApplicationTests {
 
     @Autowired
     private AnalyticsService analyticsService;
+
+    @Autowired
+    private PlacementService placementService;
+
+    @Autowired
+    private ResumeService resumeService;
 
     @Test
     void seedDataAndAnalyticsWork() {
@@ -122,12 +134,63 @@ class CampusPlacementApplicationTests {
     @WithMockUser(username = "admin", roles = {"ADMIN"})
     void adminCanAccessAdminPagesAndCsvExport() throws Exception {
         mockMvc.perform(get("/admin/dashboard")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/students")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/companies")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/drives")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/applications")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/interviews")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/results")).andExpect(status().isOk());
         mockMvc.perform(get("/admin/users")).andExpect(status().isOk());
         mockMvc.perform(get("/admin/recruiters")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/officers")).andExpect(status().isOk());
         mockMvc.perform(get("/admin/departments")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/activities")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/notifications")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/reports")).andExpect(status().isOk());
         mockMvc.perform(get("/reports/export"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/csv"));
+
+        // Approve & verify a pending student via Admin POST endpoint
+        Student aditya = studentRepository.findByRollNumberIgnoreCase("ME2026008").orElseThrow();
+        mockMvc.perform(post("/admin/students/" + aditya.getId() + "/approval")
+                        .with(csrf())
+                        .param("approvalStatus", "APPROVED"))
+                .andExpect(status().is3xxRedirection());
+        Student reloaded = studentRepository.findById(aditya.getId()).orElseThrow();
+        assertEquals(ApprovalStatus.APPROVED, reloaded.getApprovalStatus());
+        assertTrue(reloaded.isVerified());
+
+        // Reset back to PENDING so other tests remain clean
+        placementService.updateStudentApproval(aditya.getId(), ApprovalStatus.PENDING);
+    }
+
+    @Test
+    void resumeValidationRejectsFakePdfContent() {
+        Student aarav = studentRepository.findByRollNumberIgnoreCase("CSE2026001").orElseThrow();
+        MockMultipartFile fakePdf = new MockMultipartFile(
+                "file", "fake.pdf", "application/pdf", "Not a real PDF file".getBytes()
+        );
+        assertThrows(IllegalArgumentException.class, () -> resumeService.storeResume(aarav, fakePdf));
+    }
+
+    @Test
+    void pendingStudentCannotApplyForDrive() {
+        Student aditya = studentRepository.findByRollNumberIgnoreCase("ME2026008").orElseThrow();
+        PlacementDrive openDrive = driveRepository.findAll().stream()
+                .filter(d -> d.getCompany().getName().equals("Infosys"))
+                .findFirst().orElseThrow();
+        assertEquals(ApprovalStatus.PENDING, aditya.getApprovalStatus());
+        assertThrows(IllegalStateException.class,
+                () -> placementService.applyForDrive(aditya, openDrive.getId(), "Test note"));
+    }
+
+    @Test
+    void offlineVendorAssetsAreServedLocally() throws Exception {
+        mockMvc.perform(get("/vendor/bootstrap/css/bootstrap.min.css")).andExpect(status().isOk());
+        mockMvc.perform(get("/vendor/bootstrap/js/bootstrap.bundle.min.js")).andExpect(status().isOk());
+        mockMvc.perform(get("/vendor/bootstrap-icons/bootstrap-icons.min.css")).andExpect(status().isOk());
+        mockMvc.perform(get("/vendor/chartjs/chart.umd.min.js")).andExpect(status().isOk());
     }
 
     @Test

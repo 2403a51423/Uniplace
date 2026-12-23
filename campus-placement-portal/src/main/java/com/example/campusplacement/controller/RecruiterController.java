@@ -182,6 +182,20 @@ public class RecruiterController {
         return "recruiter/drives";
     }
 
+    @PostMapping("/drives/{id}/delete")
+    public String deleteDrive(Authentication auth, @PathVariable Long id, RedirectAttributes ra) {
+        Recruiter recruiter = getRecruiter(auth);
+        PlacementDrive drive = driveRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Drive not found."));
+        if (!drive.getCompany().getId().equals(recruiter.getCompany().getId())) {
+            ra.addFlashAttribute("errorMessage", "You can only delete drives for your own company.");
+            return "redirect:/recruiter/drives";
+        }
+        driveRepository.delete(drive);
+        ra.addFlashAttribute("successMessage", "Placement drive deleted.");
+        return "redirect:/recruiter/drives";
+    }
+
     @GetMapping("/applications")
     public String applications(Authentication auth,
                                @RequestParam(required = false) Long driveId,

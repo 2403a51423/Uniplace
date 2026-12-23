@@ -1,5 +1,6 @@
 package com.example.campusplacement.repository;
 
+import com.example.campusplacement.entity.ApprovalStatus;
 import com.example.campusplacement.entity.PlacementStatus;
 import com.example.campusplacement.entity.Student;
 import com.example.campusplacement.entity.User;
@@ -18,8 +19,10 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     List<Student> findAllByOrderByCreatedAtDesc();
     List<Student> findByDepartmentId(Long departmentId);
     List<Student> findByVerified(boolean verified);
+    List<Student> findByApprovalStatusOrderByCreatedAtDesc(ApprovalStatus status);
     long countByPlacementStatus(PlacementStatus status);
     long countByVerified(boolean verified);
+    long countByApprovalStatus(ApprovalStatus status);
     long countByDepartmentId(Long departmentId);
     long countByDepartmentIdAndPlacementStatus(Long departmentId, PlacementStatus status);
 
@@ -29,9 +32,15 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     @Query("SELECT s FROM Student s WHERE " +
            "(:deptId IS NULL OR s.department.id = :deptId) AND " +
            "(:year IS NULL OR :year = '' OR s.academicYear = :year) AND " +
-           "(:status IS NULL OR s.placementStatus = :status) " +
+           "(:status IS NULL OR s.placementStatus = :status) AND " +
+           "(:approvalStatus IS NULL OR s.approvalStatus = :approvalStatus) " +
            "ORDER BY s.user.fullName ASC")
     List<Student> filterStudents(@Param("deptId") Long deptId,
                                  @Param("year") String year,
-                                 @Param("status") PlacementStatus status);
+                                 @Param("status") PlacementStatus status,
+                                 @Param("approvalStatus") ApprovalStatus approvalStatus);
+
+    default List<Student> filterStudents(Long deptId, String year, PlacementStatus status) {
+        return filterStudents(deptId, year, status, null);
+    }
 }

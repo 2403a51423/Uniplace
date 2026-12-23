@@ -54,6 +54,16 @@ public class ResumeService {
             throw new IllegalArgumentException("Invalid file content type. Please upload a valid PDF document.");
         }
 
+        // Validate PDF magic header bytes (%PDF-) to prevent disguised executable/text uploads
+        try (InputStream headerStream = file.getInputStream()) {
+            byte[] header = new byte[5];
+            int bytesRead = headerStream.read(header);
+            String signature = bytesRead > 0 ? new String(header, 0, bytesRead, java.nio.charset.StandardCharsets.US_ASCII) : "";
+            if (!signature.startsWith("%PDF-")) {
+                throw new IllegalArgumentException("Uploaded file is not a valid PDF document.");
+            }
+        }
+
         Files.createDirectories(uploadDir);
 
         String storedName = "student_" + student.getId() + "_" + UUID.randomUUID() + ".pdf";

@@ -436,6 +436,35 @@ a {
     white-space: nowrap;
 }
 
+.table-portal thead th.sortable-col {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.table-portal thead th.sortable-col:hover {
+    color: var(--primary);
+    background-color: #eef2ff;
+}
+
+.table-portal thead th.sortable-col::after {
+    content: ' \2195';
+    opacity: 0.35;
+    font-size: 0.7rem;
+}
+
+.table-portal thead th.sortable-col[data-sort-dir="asc"]::after {
+    content: ' \2191';
+    opacity: 1;
+    color: var(--primary);
+}
+
+.table-portal thead th.sortable-col[data-sort-dir="desc"]::after {
+    content: ' \2193';
+    opacity: 1;
+    color: var(--primary);
+}
+
 .table-portal tbody td {
     padding: 0.9rem 1rem;
     vertical-align: middle;

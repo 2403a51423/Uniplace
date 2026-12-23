@@ -1,5 +1,9 @@
-﻿**/target/
+**/target/
 **/uploads/
+**/logs/
+**/application-local.properties
+**/server.pid
+**/error.txt
 .vscode/
 .idea/
 .env

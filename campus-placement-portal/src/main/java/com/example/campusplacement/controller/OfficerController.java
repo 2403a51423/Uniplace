@@ -76,15 +76,29 @@ public class OfficerController {
     public String students(@RequestParam(required = false) Long departmentId,
                            @RequestParam(required = false) String year,
                            @RequestParam(required = false) PlacementStatus status,
+                           @RequestParam(required = false) ApprovalStatus approvalStatus,
                            Model model) {
-        model.addAttribute("students", studentRepository.filterStudents(departmentId, year, status));
+        model.addAttribute("students", studentRepository.filterStudents(departmentId, year, status, approvalStatus));
         model.addAttribute("departments", departmentRepository.findAll());
         model.addAttribute("years", studentRepository.findDistinctAcademicYears());
         model.addAttribute("departmentId", departmentId);
         model.addAttribute("year", year);
         model.addAttribute("status", status);
+        model.addAttribute("approvalStatus", approvalStatus);
+        model.addAttribute("approvalStatuses", ApprovalStatus.values());
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "students");
         return "officer/students";
+    }
+
+    @PostMapping("/students/{id}/approval")
+    public String updateStudentApproval(@PathVariable Long id,
+                                        @RequestParam ApprovalStatus approvalStatus,
+                                        RedirectAttributes redirectAttributes) {
+        placementService.updateStudentApproval(id, approvalStatus);
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Student registration marked as " + approvalStatus.name() + ".");
+        return "redirect:/officer/students";
     }
 
     @PostMapping("/students/{id}/verify")
@@ -101,6 +115,19 @@ public class OfficerController {
     public String companies(Model model) {
         model.addAttribute("companies", companyRepository.findAllByOrderByNameAsc());
         model.addAttribute("companyForm", new Company());
+        model.addAttribute("basePath", "/officer");
+        model.addAttribute("activeMenu", "companies");
+        return "officer/companies";
+    }
+
+    @GetMapping("/companies/{id}/edit")
+    public String editCompany(@PathVariable Long id, Model model) {
+        Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Company not found."));
+        model.addAttribute("companies", companyRepository.findAllByOrderByNameAsc());
+        model.addAttribute("companyForm", company);
+        model.addAttribute("editing", true);
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "companies");
         return "officer/companies";
     }
@@ -133,6 +160,7 @@ public class OfficerController {
         newForm.setDriveDate(LocalDate.now().plusDays(14));
         newForm.setApplicationDeadline(LocalDate.now().plusDays(7));
         model.addAttribute("driveForm", newForm);
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "drives");
         return "officer/drives";
     }
@@ -157,6 +185,7 @@ public class OfficerController {
         model.addAttribute("driveStatuses", DriveStatus.values());
         model.addAttribute("driveForm", placementService.toDriveFormDTO(drive));
         model.addAttribute("editing", true);
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "drives");
         return "officer/drives";
     }
@@ -191,6 +220,7 @@ public class OfficerController {
         model.addAttribute("drive", drive);
         model.addAttribute("eligibleList", eligible);
         model.addAttribute("ineligibleList", ineligible);
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "drives");
         return "officer/eligibility";
     }
@@ -207,6 +237,7 @@ public class OfficerController {
         model.addAttribute("resultStatuses", ResultStatus.values());
         model.addAttribute("roundTypes", InterviewRoundType.values());
         model.addAttribute("modes", InterviewMode.values());
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "applications");
         return "officer/applications";
     }
@@ -228,6 +259,7 @@ public class OfficerController {
         model.addAttribute("roundTypes", InterviewRoundType.values());
         model.addAttribute("modes", InterviewMode.values());
         model.addAttribute("interviewResults", InterviewResult.values());
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "interviews");
         return "officer/interviews";
     }
@@ -254,6 +286,7 @@ public class OfficerController {
         model.addAttribute("results", resultRepository.findAllByOrderByDeclaredAtDesc());
         model.addAttribute("applications", applicationRepository.findAllByOrderByAppliedAtDesc());
         model.addAttribute("resultStatuses", ResultStatus.values());
+        model.addAttribute("basePath", "/officer");
         model.addAttribute("activeMenu", "results");
         return "officer/results";
     }
